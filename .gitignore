@@ -1,1 +1,7 @@
-# Initial repository seed
+.gradle/
+.idea/
+build/
+**/build/
+local.properties
+*.iml
+.DS_Store

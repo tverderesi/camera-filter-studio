@@ -1,0 +1,2469 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIY Camera Filters</title>
+    <link rel="shortcut icon" href="images/ico.png" type="image/x-icon">
+    <link rel="stylesheet" href="css/index.css">
+    <!-- <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.14/lib/theme-chalk/index.css"> -->
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/V105_filters.js"></script>
+    <script src="js/D72Kamera.js"></script>
+    <link rel="stylesheet" href="css/swiper-bundle.min.css">
+    <link rel="stylesheet" href="css/layui.css">
+    <script type="text/javascript" src="js/layui.all.js"></script>
+</head>
+
+<body>
+    <!-- 网页弹窗 -->
+    <div class="pop_up">
+        <div class="pop_up_txt">
+            <h2 style="text-align: center;"> Are you ready? <br>
+                Before we proceed with the DIY, let's confirm one final thing.</h2>
+            <p style="text-align: center;">Please confirm that the camera is properly connected and ensure that you can
+                select the correct model in the website.</p>
+            <p style="text-align: center; font-size: 14px;background-color: #fff9e8;border-radius: 5px;
+            line-height: 38px; margin-top: 10px; "> <img src="images/gant.png" alt="" style="width: 20px;vertical-align: middle;margin-right: 10px;">Model mismatch may cause the filter
+                to not work properly </p>
+            <p style="color: #3498db;font-size: 20px;text-align: center;margin-top: 20px;"> Let's start creating your
+                own work！！！ </p>
+            <div>
+                <button class="buts_qd"><span>Confirm in 5 seconds</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- help弹窗 -->
+    <div class="helps">
+        <div class="helps_txt">
+            <h2> What can we help you with </h2>
+            <form action="/?message/" method="post" class="forms1">
+                <div class="inputdiv names">
+                    <input type="text" name="contacts" placeholder="*Name:">
+                    <input type="text" name="mobile" placeholder="*Surname:">
+                </div>
+                <div class="inputdiv gender">
+                    <input type="text" name="xs1" placeholder="*Gender:">
+                    <input type="text" name="gj1" placeholder="*Country:">
+                </div>
+                <div class="inputdiv channel">
+                    <select id="country" name="gmqd1">
+                        <option value="">*Purchase channel:</option>
+                        <option value="Online shopping platform">Online shopping platform</option>
+                        <option value="Offline store shopping">Offline store shopping</option>
+                        <option value="Offline chain supermarkets">Offline chain supermarkets</option>
+                        <option value="other">other</option>
+                    </select>
+                    <input type="text" name="gmpt1" placeholder="*Purchase platform:">
+                </div>
+                <div class="inputdiv shop">
+                    <input type="text" name="gmdq1" placeholder="*Buy a shop name:">
+                    <input type="text" name="ddbh1" placeholder="*Order number:">
+                </div>
+                <div class="inputdiv telephone">
+                    <input type="text" name="gmsj1" placeholder="*Purchase time:">
+                    <input type="text" name="lxdh" placeholder="*Contact phone:">
+                </div>
+                <div class="inputdiv email">
+                    <input type="text" name="mailx1" placeholder="*Mail:">
+                    <select id="country" name="qwsj1">
+                        <option value="">*Expected contact time：</option>
+                        <option value="8.00-12.00">8.00-12.00</option>
+                        <option value="14.00-17.00">14.00-17.00</option>
+                    </select>
+                </div>
+                <div class="inputdiv problem">
+                    <textarea placeholder="*Problem description" name="content" id="content"></textarea>
+                </div>
+                <div class="upload-container">
+                    <!-- 图片预览区域（点击可选择图片） -->
+                    <div class="preview-area" id="previewArea">
+                        <!-- 隐藏的文件选择框 -->
+                        <input type="file" id="imageUpload" accept="image/*">
+
+                        <!-- 预览占位符 -->
+                        <div class="preview-placeholder" id="previewPlaceholder"> <i></i> Screenshot of the order page
+                            <p style="font-size:12px;margin-top:8px;color:#999;">Support JPG/PNG/GIF/WEBP Format,
+                                maximum 5MB</p>
+                        </div>
+
+                        <!-- 预览图片 -->
+                        <img id="previewImage" class="preview-image" alt="图片预览">
+                    </div>
+
+                    <!-- 上传按钮 -->
+                    <button id="uploadBtn" disabled="" style="display: none;">Upload</button>
+
+                    <!-- 上传状态提示 -->
+                    <div id="status"></div>
+                </div>
+                <div class="form-group">
+                    <div>
+                        <div id="ico_box" style="margin-top: 20px; display: none;"></div>
+                        <input type="text" name="ddasx1" id="ico" placeholder="Please upload a thumbnail" class="layui-input" style="display: none;">
+                        <button type="button" class="layui-btn upload" data-des="ddasx1" style="margin: 20px 5px;background-color: #3498db;"> <i class="layui-icon"></i>Upload a
+                            screenshot of the order </button>
+                    </div>
+                </div>
+                <!-- <script>
+                    layui.use(['element', 'upload'], function () {
+                        var element = layui.element;
+                        var upload = layui.upload;
+
+                        //执行单图片实例
+                        var uploadInst = upload.render({
+                            elem: '.upload' //绑定元素
+                            , url: '/index.php?p=/index/upload' //上传接口
+                            , field: 'upload' //字段名称
+                            , multiple: false //多文件上传
+                            , accept: 'images' //接收文件类型 images（图片）、file（所有文件）、video（视频）、audio（音频）
+                            , acceptMime: 'image/*'
+                            , done: function (res) {
+                                var item = this.item;
+                                layer.closeAll('loading'); //关闭loading
+                                if (res.code == 1) {
+                                    $('#ico').val(res.data[0]);
+                                    $('#ico_box').html("<img src='" + res.data[0] + "' width=80 >");
+                                    layer.msg('上传成功！');
+                                } else {
+                                    layer.msg('上传失败：' + res.data);
+                                }
+                            }
+                            , error: function () {
+                                layer.closeAll('loading'); //关闭loading
+                                layer.msg('上传发生错误!');
+                            }
+                        });
+                    });
+                </script> -->
+
+                <div class="querens">
+                    <style>
+                        .querens_one {
+                            background-color: #3498db;
+                            color: #FFF;
+                            padding: 9px 32px;
+                            border: none;
+                            border-radius: 5px;
+                            cursor: pointer;
+                            font-size: 14px;
+                            display: inline-block;
+                        }
+
+                        .querens_too {
+                            background-color: #95a5a6;
+                            color: #fff;
+                        }
+                    </style>
+                    <button class="querens_one" type="submit"> Certainly </button>
+                    <div class="querens_too">Cancel</div>
+                </div>
+            </form>
+            <div class="helps_text"> We apologize for any issues you encountered during use, please fill in the
+                information carefully so that we can better assist you in solving the problem, we will prioritize
+                request and contact you as soon as possible, once again we apologize for your bad experience. </div>
+        </div>
+    </div>
+
+    <!-- 上传图片弹窗 -->
+    <div class="up_img">
+        <div class="up_text">
+            <h2>Share your photos on the gallery</h2>
+            <p>Submit your images and have a chance to showcase them on the site. Please submit one image at a time.</p>
+            <p class="ps">Upload your image below</p>
+            <div class="single-image-container">
+                <div class="single-image-upload" id="singleImageUpload">
+                    <div id="singleImageContent">
+                        <!-- <div class="single-image-text">点击或拖拽图片到此处</div> -->
+                        <div class="single-image-hint">Support JPG, PNG, GIF format<br>
+                            File size limit: 5 MB</div>
+                    </div>
+                    <img class="single-image-preview" id="singleImagePreview" style="display: none;">
+                    <input type="file" class="single-image-input" id="singleImageInput" accept="image/*">
+                </div>
+            </div>
+            <form action="/?form/3/" class="box_for" method="post">
+                <div class="form-group">
+                    <div>
+                        <div id="ico_box_wwj" style="display: none;margin-top: 20px;"></div>
+                        <input type="text" name="wwj" id="ico_wwj" placeholder="Please upload a thumbnail" class="layui-input" style="display: none;">
+                        <button type="button" class="layui-btn upload_wwj" data-des="wwj" style="margin-top: 20px;background-color: #3498db;"> <i class="layui-icon"></i>Upload
+                            picture </button>
+                    </div>
+                </div>
+                <div class="form2_input">
+                    <input type="text" name="synkxj" placeholder="What filter did you use？">
+                </div>
+                <div class="form2_input">
+                    <input type="text" name="qwwea" placeholder="Name your photo">
+                    <input type="text" name="zzmc" placeholder="Author name">
+                </div>
+                <div class="form2_input">
+                    <p style="margin-top: 20px;">Contact Email</p>
+                    <p> In case we want to discuss your picture with you, this email will not be shown on the site,<br>
+                        For contacting you</p>
+                    <input type="text" name="lxmail" placeholder="Contact Email">
+                </div>
+                <div class="tiaok">
+                    <p>Terms</p>
+                    <p class="tiaok2"><span style="margin-right: 10px;">
+                            <input type="checkbox" name="smjjj" value="ok">
+                        </span><span style="color: #333;font-size: 14px;">I declare that this picture is mine, or I have
+                            the right to share/distribute it. It was created using this site's filter<br>
+                            Created. I authorize the use of this image on their website.</span> </p>
+                </div>
+                <div class="up_qd">
+                    <button class="form2_qd" type="submit"> Certainly </button>
+                    <div class="form2_qx"> Cancel </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 滤镜弹窗 -->
+    <div class="lvj_tc">
+        <div class="fenzu_tc">
+            <div class="fenzu_tc_top">
+                <h5>PRO Series</h5>
+                <div class="fenzu_tc_top_lvj">  <a href="/static/upload/other/20260716/1784146144321342.pro" class="swiper_atoo margins"> <img src="images/wenjian.png" alt="">
+                        <h4> <span>Simulated LomoTurquose Film</span> <br>
+                            <span>Barabeq</span>
+                        </h4>
+                    </a>  <a href="/static/upload/other/20260531/1780159847778155.pro" class="swiper_atoo margins"> <img src="images/wenjian.png" alt="">
+                        <h4> <span>pinkishsunset</span> <br>
+                            <span>Guilherme Ribeiro</span>
+                        </h4>
+                    </a>  <a href="/static/upload/other/20260520/1779283831187194.pro" class="swiper_atoo margins"> <img src="images/wenjian.png" alt="">
+                        <h4> <span>RetroSaturation</span> <br>
+                            <span>Giorgia</span>
+                        </h4>
+                    </a>  <a href="/static/upload/other/20260514/1778692839613098.pro" class="swiper_atoo margins"> <img src="images/wenjian.png" alt="">
+                        <h4> <span>Effetto luminoso</span> <br>
+                            <span>Annalisa</span>
+                        </h4>
+                    </a>  </div>
+            </div>
+            <div class="fenzu_tc_bot">
+                <h5>AIR Series</h5>
+                <div class="fenzu_tc_top_lvj">  </div>
+            </div>
+            <div class="up_qd">
+                <div class="xiazai_qx"> Cancel </div>
+            </div>
+        </div>
+    </div>
+    <div class="up_lj">
+        <div class="up_text">
+            <h2>Share your filters on the gallery</h2>
+            <p>Submit your filter file to have a chance to showcase it on the site. Please submit one file at a time.
+            </p>
+            <p class="ps">Upload your filter below</p>
+            <div class="file-upload-wrapper">
+                <div class="file-drop-zone" id="fileDropZone">
+                    <!-- <div class="file-upload-title">点击或拖放文件到此处</div> -->
+                    <div class="file-upload-specs">Support .pro and .air format files<br>
+                        File size limit: 10 KB</div>
+                    <input type="file" id="fileSelectInput" class="file-select-input" accept=".pro,.air">
+                </div>
+            </div>
+            <form action="/?form/4/" class="box_lvj" method="post">
+                <div class="form-group">
+                    <div>
+                        <div id="ico_box_wwjj" style="display: none;margin-top: 20px;"></div>
+                        <input name="wwjj" id="ico_wwjj" type="text" placeholder="Please upload a thumbnail" class="layui-input" style="display: none;">
+                        <button type="button" class="layui-btn upload_wwjj" data-des="wwjj" style="margin-top: 20px;background-color: #3498db;"> <i class="layui-icon"></i>Upload
+                            filter </button>
+                    </div>
+                </div>
+                <div class="form2_input">
+                    <input type="text" name="ssds1" placeholder="What filter did you use？">
+                    <input type="text" name="sdfcx" placeholder="Camera model">
+                </div>
+                <div class="form2_input">
+                    <input type="text" name="ssddss1" placeholder="Come up with a name for your filter">
+                    <input type="text" name="zzmc1" placeholder="Author name">
+                </div>
+                <div class="form2_input">
+                    <p style="margin-top: 20px;">Contact Email</p>
+                    <p>In case we want to discuss your filter with you, this email will not be shown on the site,<br>
+                        For contacting you</p>
+                    <input type="text" name="lxmaill" placeholder="Contact Email">
+                </div>
+                <div class="tiaok">
+                    <p>Terms</p>
+                    <p class="tiaok2"><span style="margin-right: 10px;">
+                            <input type="checkbox" name="tkkk" value="yes">
+                        </span><span style="color: #333;font-size: 14px;">I declare that this filter is mine, or I have
+                            the right to share/distribute it. It was created using this site’s filter<br>
+                            Made with this filter. I authorize its use on their website.</span> </p>
+                </div>
+                <div class="up_qd">
+                    <div>
+                        <button class="form2_qd" type="submit"> Certainly </button>
+                    </div>
+                    <div class="form2_qxTOO"> Cancel </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="container">
+        <header>
+            <h1>Filter tool</h1>
+            <button class="guanw">Help</button>
+        </header>
+        <div class="main-content">
+            <!-- 左侧：预览区域 -->
+            <div class="preview-section">
+                <h3>Preview effect</h3>
+                <div class="default-image-selector">
+                    <h4>Select default picture</h4>
+                    <div class="default-thumbnails">
+                        <div class="thumbnail-item" data-src="./template/default/img/CITY.jpeg"> <img src="images/CITY.jpeg" alt="Image1"> <span>CITY</span> </div>
+                        <div class="thumbnail-item" data-src="/template/default/img/GobiHighway.jpeg"> <img src="images/GobiHighway.jpeg" alt="Image2"> <span>GobiHighway</span>
+                        </div>
+                        <div class="thumbnail-item" data-src="./template/default/img/OutdoorAdventure.jpeg"> <img src="images/OutdoorAdventure.jpeg" alt="Image3">
+                            <span>OutdoorAdventure</span>
+                        </div>
+                        <div class="thumbnail-item" data-src="./template/default/img/Porto.jpeg"> <img src="images/Porto.jpeg" alt="Image4"> <span>Porto</span> </div>
+                        <div class="thumbnail-item" data-src="./template/default/img/TheAlps.jpg"> <img src="images/TheAlps.jpg" alt="Image5"> <span>TheAlps</span> </div>
+                    </div>
+                </div>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-placeholder"> <span class="upload-icon">📁</span>
+                        <p><strong>Upload picture</strong></p>
+                        <p class="upload-hint">Click or drag an image into this area</p>
+                    </div>
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                </div>
+                <div class="image-preview" id="imagePreview">
+                    <div class="image_box">
+                        <!-- <canvas id="previewCanvas"></canvas> -->
+                        <img src="images/anya.png" alt="Click to preview the original image"><span>Click to preview the original image</span>
+                    </div>
+                    <!-- 删除原图显示部分，只保留效果图 -->
+                    <div class="comparison-container">
+                        <div class="comparison-item">
+                            <p><strong class="yulan">Preview effect</strong></p>
+                            <canvas id="filteredImage"></canvas>
+                        </div>
+                    </div>
+                    <!-- <p style="margin-top: 20px;"><strong>原图</strong></p> -->
+                    <canvas id="previewCanvas" style="display: none;"></canvas>
+                </div>
+                <div class="text_pian">
+                    <p>How to change the filter effect of the camera <br>
+                        1.Copy the filter file (.pro or .air) into the root directory of the camera <br>
+                        2.When you start the camera, "LOAD" will appear for a second. That means it loaded a custom
+                        filter <br>
+                        3. that the camera can only load one custom file at a time. If you have multiple filter files on
+                        your camera, it will pick the first one. We recommend to only hang one on your camera at a time
+                        <br>
+                        4.Take some epic shots!
+                    </p>
+                </div>
+            </div>
+
+            <!-- 右侧：控制面板 -->
+            <div class="control-section">
+                <div class="filter-controls">
+                    <h4 class="filter_h4">
+                        <p>Filter tool</p>
+
+                        <select style="width: 100px;
+    background-color: #0078d4;
+    border: none;
+    color: #fff;
+    border-radius: 10px;
+    font-size: 14px;
+        padding: 5px 10px;
+    " onchange="if(this.value) window.open(this.value, '_self')" class="English">
+                            <option value="/">English</option>
+                            <option value="http://www.diycamerafilters.com/cn/index.php">简体中文</option>
+                            <option value="/de/index.php">Deutsch</option>
+                            <option value="/French/index.php">français</option>
+                            <option value="/Italiano/index.php">Italiano</option>
+                            <option value="/Spanish/index.php">Español</option>
+                            <option value="/Portuguese/index.php">Português</option>
+                            <option value="/Japan/index.php">Japanese</option>
+                            <option value="/Russian/index.php">русский</option>
+                        </select>
+
+                    </h4>
+                    <div class="mode-selector">
+                        <label for="rangeMode">Choose the model:</label>
+                        <div class="cascader-container">
+                            <el-cascader v-model="selectedCamera" :options="cameraOptions" :props="{ expandTrigger: 'hover' }" clearable="" placeholder="Select camera model" @change="handleCameraChange" style="width: 200px;"></el-cascader>
+                        </div>
+                    </div>
+                    <div class="tupian" style="display: none;"> <img class="tuluj" src="" alt=""> </div>
+                    <div class="slider-group">
+                        <label> Exposure: <span class="value-display" id="brightnessValue">0</span> </label>
+                        <input type="range" id="brightness" min="-255" max="255" value="0" step="1">
+                    </div>
+                    <div class="slider-group">
+                        <label> Comparison: <span class="value-display" id="contrastValue">1.0</span> </label>
+                        <input type="range" id="contrast" min="0" max="2" value="1.0" step="0.1">
+                    </div>
+                    <div class="slider-group">
+                        <label> Saturation: <span class="value-display" id="saturationValue">1.0</span> </label>
+                        <!-- 范围改为0-2.0，步长0.05，默认1.0 -->
+                        <input type="range" id="saturation" min="0" max="2.0" value="1.0" step="0.05">
+                    </div>
+                    <div class="slider-group">
+                        <label> Tone:<span class="value-display" id="hueValue">0</span> </label>
+                        <!-- 修改色调范围为-180到180，步长为5 -->
+                        <input type="range" id="hue" min="-180" max="180" value="0" step="5">
+                    </div>
+                    <div class="slider-group">
+                        <label> RGB R: <span class="value-display" id="gammaRValue">1.0</span> </label>
+                        <input type="range" id="gammaR" min="0.1" max="2" value="1.0" step="0.1">
+                    </div>
+                    <div class="slider-group">
+                        <label> RGB G: <span class="value-display" id="gammaGValue">1.0</span> </label>
+                        <input type="range" id="gammaG" min="0.1" max="2" value="1.0" step="0.1">
+                    </div>
+                    <div class="slider-group">
+                        <label> RGB B: <span class="value-display" id="gammaBValue">1.0</span> </label>
+                        <input type="range" id="gammaB" min="0.1" max="2" value="1.0" step="0.1">
+                    </div>
+                    <div class="preset-buttons">
+                        <button class="preset-btn" data-preset="custom">Standard filter</button>
+                        <button class="preset-btn" data-preset="standard">Highlight effect</button>
+                        <button class="preset-btn" data-preset="retro">Retro effect</button>
+                        <button class="preset-btn" data-preset="grayscale">Black and white effect</button>
+                    </div>
+                    <div class="">
+                        <div>
+                            <button class="btn btn-secondary" id="resetBtn" style="width: 100%;">Reset
+                                parameters</button>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" id="showUploadBtn">Upload picture</button>
+                            <button class="btn btn-secondary" id="downloadBtn">Download picture</button>
+                            <button class="btn btn-secondary" id="loadFileBtn">Upload file</button>
+                            <button class="btn btn-primary" id="saveParamsBtn">Download file</button>
+                        </div>
+                    </div>
+
+                    <!-- 添加隐藏的参数文件输入 -->
+                    <input type="file" id="paramsFileInput" accept=".dld" style="display: none;">
+                </div>
+                <div class="text_piantoo">
+                    <p>How to change the filter effect of the camera <br>
+                        1.Copy the filter file (.pro or .air) into the root directory of the camera <br>
+                        2When you start the camera, "LOAD" will appear for a second. That means it loaded a custom
+                        filter <br>
+                        3.Note that the can only load one custom file at a time. If you have multiple filter files on
+                        your camera, it will pick the first one. We recommend to only hang one filter on your at a time
+                        <br>
+                        4.Take some epic shots!
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="lvj_box">
+            <div class="lvj_box_left">
+                <!-- <div class="images mySwiper">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide">
+                            <a href="" class="swiper_a">
+                                <img src="/template/default/img/fj.jpg" alt="">
+
+                                <div class="heikuan">
+                                    <h4>图片名字</h4>
+                                    <p>作者</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="swiper-slide">
+                            <a href="" class="swiper_a">
+                                <img src="/template/default/img/fj.jpg" alt="">
+
+                                <div class="heikuan">
+                                    <h4>图片名字</h4>
+                                    <p>作者</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="swiper-slide">
+                            <a href="" class="swiper_a">
+                                <img src="/template/default/img/fj.jpg" alt="">
+
+                                <div class="heikuan">
+                                    <h4>图片名字</h4>
+                                    <p>作者</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="swiper-slide">
+                            <a href="" class="swiper_a">
+                                <img src="/template/default/img/fj.jpg" alt="">
+
+                                <div class="heikuan">
+                                    <h4>图片名字</h4>
+                                    <p>作者</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="swiper-slide">
+                            <a href="" class="swiper_a">
+                                <img src="/template/default/img/fj.jpg" alt="">
+
+                                <div class="heikuan">
+                                    <h4>图片名字</h4>
+                                    <p>作者</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="swiper-slide">
+                            <a href="" class="swiper_a">
+                                <img src="/template/default/img/fj.jpg" alt="">
+
+                                <div class="heikuan">
+                                    <h4>图片名字</h4>
+                                    <p>作者</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="swiper-slide">
+                            <a href="" class="swiper_a">
+                                <img src="/template/default/img/fj.jpg" alt="">
+
+                                <div class="heikuan">
+                                    <h4>图片名字</h4>
+                                    <p>作者</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="swiper-slide">
+                            <a href="" class="swiper_a">
+                                <img src="/template/default/img/fj.jpg" alt="">
+
+                                <div class="heikuan">
+                                    <h4>图片名字</h4>
+                                    <p>作者</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="swiper-slide">
+                            <a href="" class="swiper_a">
+                                <img src="/template/default/img/fj.jpg" alt="">
+
+                                <div class="heikuan">
+                                    <h4>图片名字</h4>
+                                    <p>作者</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div> -->
+                <div class="slider-container">
+                    <div class="slider-track" id="sliderTrack">  <a class="slide">
+                            <img src="images/1786726993284855.jpeg" alt="Rain and Light">
+                            <div class="heikuan">
+                                <h4>Rain and Light</h4>
+                                <p>Daniel Villanueva</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1772267560187944.jpg" alt="春绿">
+                            <div class="heikuan">
+                                <h4>春绿</h4>
+                                <p>LZTY</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1772267839989847.jpg" alt="黑色星期一">
+                            <div class="heikuan">
+                                <h4>黑色星期一</h4>
+                                <p>LZTY</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769246413321249.jpg" alt="午后">
+                            <div class="heikuan">
+                                <h4>午后</h4>
+                                <p>Wade</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769222509266255.jpg" alt="Beach">
+                            <div class="heikuan">
+                                <h4>Beach</h4>
+                                <p>Wade</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769222472218871.jpg" alt="Basketball">
+                            <div class="heikuan">
+                                <h4>Basketball</h4>
+                                <p>Wade</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769222294460853.jpg" alt="Miami">
+                            <div class="heikuan">
+                                <h4>Miami</h4>
+                                <p>Wade</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769221779854276.jpg" alt="明媚">
+                            <div class="heikuan">
+                                <h4>明媚</h4>
+                                <p>Nicole</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769220830636205.jpg" alt="灰色心情">
+                            <div class="heikuan">
+                                <h4>灰色心情</h4>
+                                <p>Nicole</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769220774917070.jpg" alt="质感黑">
+                            <div class="heikuan">
+                                <h4>质感黑</h4>
+                                <p>Nicole</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769220735788994.jpg" alt="月牙">
+                            <div class="heikuan">
+                                <h4>月牙</h4>
+                                <p>Nicole</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769220680907932.jpg" alt="办公室风云">
+                            <div class="heikuan">
+                                <h4>办公室风云</h4>
+                                <p>Nicole</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769154145412589.jpg" alt="M">
+                            <div class="heikuan">
+                                <h4>M</h4>
+                                <p>Fiona</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769154088909277.jpg" alt="清晨">
+                            <div class="heikuan">
+                                <h4>清晨</h4>
+                                <p>Fiona</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769153921938954.jpg" alt="怀旧">
+                            <div class="heikuan">
+                                <h4>怀旧</h4>
+                                <p>Fiona</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769153862298191.jpg" alt="暗绿">
+                            <div class="heikuan">
+                                <h4>暗绿</h4>
+                                <p>Fiona</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769153781467936.jpg" alt="深紫迷幻">
+                            <div class="heikuan">
+                                <h4>深紫迷幻</h4>
+                                <p>Lilie</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769153751863408.jpg" alt="绿野仙踪">
+                            <div class="heikuan">
+                                <h4>绿野仙踪</h4>
+                                <p>Lilie</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769153653343811.jpg" alt="疾痛周一">
+                            <div class="heikuan">
+                                <h4>疾痛周一</h4>
+                                <p>Lilie</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769153538646668.jpg" alt="幻灭星期八">
+                            <div class="heikuan">
+                                <h4>幻灭星期八</h4>
+                                <p>Lilie</p>
+                            </div>
+                        </a>  <a class="slide">
+                            <img src="images/1769153473382284.jpg" alt="沉默森林">
+                            <div class="heikuan">
+                                <h4>沉默森林</h4>
+                                <p>Lilie</p>
+                            </div>
+                        </a>  </div>
+                </div>
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        const sliderTrack = document.getElementById('sliderTrack');
+                        const slides = sliderTrack.querySelectorAll('.slide');
+
+                        if (slides.length === 0) return;
+
+                        // 克隆所有slide元素，实现无缝滚动
+                        slides.forEach(slide => {
+                            const clone = slide.cloneNode(true);
+                            sliderTrack.appendChild(clone);
+                        });
+
+                        // 获取单个slide的宽度（包括margin）
+                        const slideStyle = window.getComputedStyle(slides[0]);
+                        const slideWidth = slides[0].offsetWidth;
+                        const slideMarginLeft = parseInt(slideStyle.marginLeft) || 0;
+                        const slideMarginRight = parseInt(slideStyle.marginRight) || 0;
+                        const totalSlideWidth = slideWidth + slideMarginLeft + slideMarginRight;
+
+                        // 计算总宽度（原始slide数量 * 每个slide的宽度）
+                        const totalWidth = slides.length * totalSlideWidth;
+
+                        // 创建动态样式
+                        const style = document.createElement('style');
+                        style.textContent = `
+        @keyframes slideLeft {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-${totalWidth}px);
+            }
+        }
+    `;
+                        document.head.appendChild(style);
+
+                        // 重置动画
+                        sliderTrack.style.animation = 'none';
+                        void sliderTrack.offsetWidth; // 触发重排
+                        sliderTrack.style.animation = `slideLeft ${slides.length * 3}s linear infinite`;
+
+                        // 鼠标悬停控制
+                        sliderTrack.addEventListener('mouseenter', () => {
+                            sliderTrack.style.animationPlayState = 'paused';
+                        });
+
+                        sliderTrack.addEventListener('mouseleave', () => {
+                            sliderTrack.style.animationPlayState = 'running';
+                        });
+                    });
+                </script>
+                <div class="up">
+                    <button style="background-color: #3498db;" class="up_tu">Share your photos</button>
+                </div>
+            </div>
+            <div class="lvj_box_right">
+                <div class="filter mySwiper">
+                    <div class="swiper-wrapper"> 
+                        <div class="swiper-slide">
+                            <div href="" class="swiper_atoo"> <img src="images/wenjian.png" alt="">
+                                <h4> <span>Simulated LomoTurquose Film</span> <br>
+                                    <span>Barabeq</span>
+                                </h4>
+                            </div>
+                        </div>
+                        
+                        <div class="swiper-slide">
+                            <div href="" class="swiper_atoo"> <img src="images/wenjian.png" alt="">
+                                <h4> <span>pinkishsunset</span> <br>
+                                    <span>Guilherme Ribeiro</span>
+                                </h4>
+                            </div>
+                        </div>
+                        
+                        <div class="swiper-slide">
+                            <div href="" class="swiper_atoo"> <img src="images/wenjian.png" alt="">
+                                <h4> <span>RetroSaturation</span> <br>
+                                    <span>Giorgia</span>
+                                </h4>
+                            </div>
+                        </div>
+                        
+                        <div class="swiper-slide">
+                            <div href="" class="swiper_atoo"> <img src="images/wenjian.png" alt="">
+                                <h4> <span>Effetto luminoso</span> <br>
+                                    <span>Annalisa</span>
+                                </h4>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                <div class="up">
+                    <button style="background-color: #50a135;" class="up_lvj">Share your filter</button>
+                    <button style="background-color: #e0ffd6; color: #50a135;" class="up_lvtoo">More</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- <div class="container_box">
+        <canvas id="previewCanvas"></canvas>
+    </div> -->
+
+    <script>
+        layui.use(['element', 'upload'], function () {
+            var element = layui.element;
+            var upload = layui.upload;
+
+            // 1. 初始化第一个上传组件 (ddasx1)
+            upload.render({
+                elem: '.upload[data-des="ddasx1"]'  // 更精确的选择器
+                , url: '/index.php?p=/index/upload'
+                , field: 'upload'
+                , multiple: false
+                , accept: 'file'
+                , acceptMime: ''
+                , before: function (obj) {
+                    layer.load(2);
+                }
+                , done: function (res) {
+                    layer.closeAll('loading');
+                    if (res.code == 1) {
+                        $('#ico').val(res.data[0]);
+                        $('#ico_box').html("<img src='" + res.data[0] + "' width=80 style='margin:5px;border:1px solid #ddd;'>");
+                        layer.msg('上传成功！', { icon: 1 });
+                        $("#previewArea").css("display", "none");
+                        $("#ico_box").css("display", "block");
+                    } else {
+                        layer.msg('Upload failed:' + res.data, { icon: 2 });
+                    }
+                }
+                , error: function () {
+                    layer.closeAll('loading');
+                    layer.msg('Error occurred during upload!', { icon: 2 });
+                }
+            });
+
+            // 2. 初始化第二个上传组件 (wwjj)
+            upload.render({
+                elem: '.upload_wwjj'  // 使用特定class
+                , url: '/index.php?p=/index/upload'
+                , field: 'upload'
+                , multiple: false
+                , accept: 'file'
+                , acceptMime: 'application/x-qt-project'
+
+                , before: function (obj) {
+                    layer.load(2);
+                }
+                , done: function (res) {
+                    layer.closeAll('loading');
+                    if (res.code == 1) {
+                        console.log(res);
+
+                        // 获取上传的文件名
+                        var fileName = res.data[0];
+
+                        // 提取文件扩展名并转为小写
+                        var fileExt = fileName.split('.').pop().toLowerCase();
+
+                        // 判断是否为.pro或.air格式
+                        if (fileExt === 'pro' || fileExt === 'air') {
+                            // 处理.pro或.air文件
+                            $('#ico_wwjj').val(res.data[0]);
+                            $('#ico_box_wwjj').html(
+                                '<div style="padding:10px;border:1px solid #ddd;background:#f5f5f5;width:80px;">' +
+                                '<i class="layui-icon layui-icon-file" style="font-size:30px;color:#666;"></i>' +
+                                '<p style="margin-top:5px;font-size:12px;word-break:break-all;">' + fileExt.toUpperCase() + '文件</p>' +
+                                '</div>'
+                            );
+                            layer.msg('File upload successful!', { icon: 1 });
+                        } else {
+                            // 处理图片或其他文件
+                            $('#ico_wwjj').val(res.data[0]);
+                            $('#ico_box_wwjj').html("<img src='" + res.data[0] + "' width=80 style='margin:5px;border:1px solid #ddd;'>");
+                            layer.msg('File upload successful!', { icon: 1 });
+                        }
+
+                        $("#ico_box_wwjj").css("display", "block");
+                        $(".file-upload-wrapper").css("display", "none");
+                    } else {
+                        layer.msg('Upload failed:' + res.data, { icon: 2 });
+                    }
+                }
+                , error: function () {
+                    layer.closeAll('loading');
+                    layer.msg('Error occurred during upload!', { icon: 2 });
+                }
+            });
+
+            // 3. 初始化第三个上传组件 (wwj)
+            upload.render({
+                elem: '.upload_wwj'  // 使用特定class
+                , url: '/index.php?p=/index/upload'
+                , field: 'upload'
+                , multiple: false
+                , accept: 'file'
+                , acceptMime: ''
+                , before: function (obj) {
+                    layer.load(2);
+                }
+                , done: function (res) {
+                    layer.closeAll('loading');
+                    if (res.code == 1) {
+                        $('#ico_wwj').val(res.data[0]);
+                        $('#ico_box_wwj').html("<img src='" + res.data[0] + "' width=80 style='margin:5px;border:1px solid #ddd;'>");
+                        layer.msg('Upload successful!', { icon: 1 });
+
+                        console.log("Come in");
+
+                        $("#ico_box_wwj").css("display", "block")
+                        $(".single-image-container").css("display", "none")
+                    } else {
+                        layer.msg('Upload failed:' + res.data, { icon: 2 });
+                    }
+                }
+                , error: function () {
+                    layer.closeAll('loading');
+                    layer.msg('Error occurred during upload!', { icon: 2 });
+                }
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const imagepreview = document.querySelector('.image-preview');
+            const previewCanvas = document.querySelector('#previewCanvas');
+            const yulan = document.querySelector('.yulan');
+            var arr = 1;
+            imagepreview.addEventListener("click", function () {
+                // console.log(23);
+                if (arr == 1) {
+                    // console.log(previewCanvas);
+                    previewCanvas.style.display = "block";
+                    yulan.textContent = "Original image"
+                    arr = 2
+                } else {
+                    previewCanvas.style.display = "none";
+                    yulan.textContent = "Preview effect"
+                    arr = 1
+                }
+            })
+        });
+    </script>
+    <script src="js/vue.js"></script>
+    <script src="js/index.js"></script>
+    <script src="js/jquery-3.7.1.min.js"></script>
+    <script src="js/swiper-bundle.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // 检查是否已经显示过弹窗
+            if (localStorage.getItem('popupShown') === 'true') {
+                $(".pop_up").hide()
+                return; // 已经显示过，直接返回，不执行后续代码
+            }
+
+            // 获取按钮元素
+            var $button = $('.buts_qd');
+            var $span = $button.find('span');
+            var countdown = 5;
+            var isCountdownFinished = false;
+            var timer = null;
+
+            // 初始化按钮状态
+            $button.prop('disabled', true);
+
+            // 开始倒计时
+            function startCountdown() {
+                timer = setInterval(function () {
+                    countdown--;
+                    $span.text(countdown + 's After confirmation');
+
+                    if (countdown <= 0) {
+                        clearInterval(timer);
+                        isCountdownFinished = true;
+                        $span.text('Confirm');
+                        $button.prop('disabled', false);
+                    }
+                }, 1000);
+            }
+
+            // 启动倒计时
+            startCountdown();
+
+            // 按钮点击事件
+            $button.on('click', function () {
+                if (!isCountdownFinished) {
+                    return false;
+                }
+
+                // 将弹窗显示状态存入localStorage
+                localStorage.setItem('popupShown', 'true');
+
+                // 隐藏弹窗
+                $('.pop_up').fadeOut(300);
+
+                console.log('Confirmed, this pop-up will not be displayed on the next visit.');
+            });
+        });
+
+        var swiper = new Swiper(".images", {
+            slidesPerView: 5,
+            spaceBetween: 30,
+            loop: true, // 启用循环模式
+
+            autoplay: {
+                delay: 1000, // 3秒自动切换
+                disableOnInteraction: false, // 用户操作后不停止自动播放
+                pauseOnMouseEnter: true, // 鼠标悬停时暂停
+            },
+            // 自适应断点配置
+            breakpoints: {
+                300: {
+                    slidesPerView: 1,
+                },
+                675: {
+                    slidesPerView: 2,
+                },
+                1050: {
+                    slidesPerView: 3,
+                },
+                1400: {
+                    slidesPerView: 4,
+                },
+                1700: {
+                    slidesPerView: 5,
+                },
+
+            },
+            speed: 1000, // 动画持续时间（毫秒）
+            autoplay: {
+                delay: 1000, // 适当延长间隔时间
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+            }
+        });
+
+        var swiper = new Swiper(".filter", {
+            slidesPerView: 3,
+            spaceBetween: 30,
+            loop: true, // 启用循环模式
+            allowSlidePrev: false,
+            allowSlideNext: false,
+            // autoplay: {
+            //     delay: 1000, // 3秒自动切换
+            //     disableOnInteraction: false, // 用户操作后不停止自动播放
+            //     pauseOnMouseEnter: true, // 鼠标悬停时暂停
+            // },
+
+            // speed: 1000, // 动画持续时间（毫秒）
+            // autoplay: {
+            //     delay: 1000, // 适当延长间隔时间
+            //     disableOnInteraction: false,
+            //     pauseOnMouseEnter: true,
+            // }
+
+            breakpoints: {
+                390: {
+                    slidesPerView: 2,
+                },
+                635: {
+                    slidesPerView: 3,
+                },
+                936: {
+                    slidesPerView: 1,
+                },
+                1400: {
+                    slidesPerView: 2,
+                },
+                1700: {
+                    slidesPerView: 3,
+                }
+            },
+        });
+
+        $(".swiper_atoo").click(function () {
+            $(".lvj_tc").fadeIn();
+        });
+
+
+        $(".up_lvtoo").click(function () {
+            $(".lvj_tc").fadeIn();
+        });
+
+        $(".xiazai_qx").click(function () {
+            $(".lvj_tc").fadeOut();
+        });
+
+        $(".guanw").click(function () {
+            $(".helps").fadeIn();
+        });
+
+        $(".querens_too").click(function () {
+            $(".helps").fadeOut();
+        })
+
+        $(".up_tu").click(function () {
+            $(".up_img").fadeIn();
+        });
+
+        $(".form2_qx").click(function () {
+            $(".up_img").fadeOut();
+        })
+
+        $(".up_lvj").click(function () {
+            $(".up_lj").fadeIn();
+        });
+
+        $(".form2_qxTOO").click(function () {
+            $(".up_lj").fadeOut();
+        })
+        // 创建 Vue 实例来管理级联选择器
+        document.addEventListener('DOMContentLoaded', () => {
+            // 创建 Vue 实例
+            const app = new Vue({
+                el: '.cascader-container',
+                data: {
+                    selectedCamera: [],
+                    cameraOptions: [
+                        // {
+                        //     value: 'standard',
+                        //     label: '标准模式'
+                        // },
+                        {
+                            value: 'waterproof',
+                            label: 'Pro Series',
+                            children: [
+                                {
+                                    value: 'extended',
+                                    label: 'D53'
+                                },
+                                {
+                                    value: 'fine',
+                                    label: 'D50'
+                                },
+                                {
+                                    value: 'professional',
+                                    label: 'D80'
+                                },
+                                {
+                                    value: 'newV08Pro',
+                                    label: 'V08 Pro'
+                                },
+
+                            ]
+                        },
+
+                        {
+                            value: 'digital',
+                            label: 'Air Series',
+                            children: [
+                                {
+                                    value: 'D72Kamera',
+                                    label: 'D72'
+                                },
+                                {
+                                    value: 'DC08Kamera',
+                                    label: 'DC08'
+                                }
+                            ]
+                        },
+                        // {
+                        //     value: 'kids',
+                        //     label: '儿童相机',
+                        //     children: []
+                        // }
+                    ]
+                },
+                methods: {
+                    handleCameraChange(value) {
+                        if (value && value.length > 0) {
+                            const selectedMode = value[value.length - 1];
+                            console.log('Selection completed, selected mode:', selectedMode);
+                            const tuluj = document.querySelectorAll(".tuluj")
+                            const tupian = document.querySelectorAll(".tupian")
+                            console.log(tuluj);
+
+                            if (selectedMode == "extended") {
+                                tupian.forEach(element => {
+                                    element.style.display = "block";
+                                });
+                                tuluj.forEach(img => {
+                                    img.src = "/template/default/img/D53.png";
+                                });
+                            } else if (selectedMode == "fine") {
+                                tupian.forEach(element => {
+                                    element.style.display = "block";
+                                });
+                                tuluj.forEach(img => {
+                                    img.src = "/template/default/img/D50.jpg";
+                                });
+                            } else if (selectedMode == "professional") {
+                                tupian.forEach(element => {
+                                    element.style.display = "block";
+                                });
+                                tuluj.forEach(img => {
+                                    img.src = "/template/default/img/D80.jpg";
+                                });
+                            } else if (selectedMode == "newV08Pro") {
+                                tupian.forEach(element => {
+                                    element.style.display = "block";
+                                });
+                                tuluj.forEach(img => {
+                                    img.src = "/template/default/img/V08PRO.jpg";
+                                });
+                            } else if (selectedMode == "D72Kamera") {
+                                tupian.forEach(element => {
+                                    element.style.display = "block";
+                                });
+                                tuluj.forEach(img => {
+                                    img.src = "/template/default/img/D72.jpg";
+                                });
+                            } else if (selectedMode == "DC08Kamera") {
+                                tupian.forEach(element => {
+                                    element.style.display = "block";
+                                });
+                                tuluj.forEach(img => {
+                                    img.src = "/template/default/img/DC08Kamera.jpg"; // DC08使用D72的图片，或者你可以上传DC08的图片
+                                });
+                            }
+                            else {
+                                tupian.forEach(element => {
+                                    element.style.display = "none";
+                                });
+                            }
+
+                            // 调用 SimpleFilterApp 的方法
+                            filterApp.changeRangeMode(selectedMode);
+                        }
+                    }
+                }
+            });
+
+            // 初始化滤镜应用
+            const filterApp = new SimpleFilterApp();
+            window.filterApp = filterApp; // 使其在全局可访问
+        });
+        // 简单的滤镜应用实现（不依赖外部库）
+        class SimpleFilterApp {
+            constructor() {
+                this.originalImage = null;
+                this.filteredCanvas = null;
+                this.filteredCtx = null;
+                this.isProcessing = false;
+                this.init();
+            }
+
+            // 添加相机选择变化处理方法
+            handleCameraChange(value) {
+                if (value && value.length > 0) {
+                    const selectedMode = value[value.length - 1]; // 获取最后一级的value
+                    this.changeRangeMode(selectedMode);
+                }
+            }
+
+            changeRangeMode(mode) {
+                console.log('changeRangeMode called with mode:', mode);
+
+                // 标准化模式：将DC08Kamera转换为D72Kamera
+                const normalizedMode = (mode === 'DC08Kamera') ? 'D72Kamera' : mode;
+                console.log('Normalized mode:', normalizedMode);
+                this.currentMode = normalizedMode;  // 使用标准化后的模式
+
+                // 更新文件输入框的 accept 属性
+                this.updateFileInputAccept();
+
+                const rangeModes = {
+                    standard: {
+                        brightness: { min: -255, max: 255, step: 1 },
+                        contrast: { min: 0, max: 2, step: 0.1 },
+                        saturation: { min: 0, max: 4, step: 0.1 },
+                        hue: { min: 0, max: 360, step: 1 },
+                        gammaR: { min: 0.1, max: 2, step: 0.1 },
+                        gammaG: { min: 0.1, max: 2, step: 0.1 },
+                        gammaB: { min: 0.1, max: 2, step: 0.1 }
+                    },
+                    D72Kamera: {  // D72和DC08共用此配置
+                        brightness: { min: 0, max: 255, step: 1 },
+                        contrast: { min: 0, max: 255, step: 1 },
+                        saturation: { min: 0, max: 2.0, step: 0.01 },
+                        hue: { min: -180, max: 180, step: 5 },
+                        gammaR: { min: 0.1, max: 2, step: 0.1 },
+                        gammaG: { min: 0.1, max: 2, step: 0.1 },
+                        gammaB: { min: 0.1, max: 2, step: 0.1 }
+                    },
+                    // ... 其他模式保持不变
+                };
+
+                const config = rangeModes[normalizedMode] || rangeModes.standard;
+                console.log('Config for', normalizedMode, ':', config);
+
+                // 根据相机模式设置不同的默认值
+                let defaultValues;
+                if (normalizedMode === 'D72Kamera') {
+                    // D72和DC08相机默认值：brightness和contrast为128，其他为中性值
+                    defaultValues = {
+                        brightness: 128,
+                        contrast: 128,
+                        saturation: 1.0,
+                        hue: 0,
+                        gammaR: 1.0,
+                        gammaG: 1.0,
+                        gammaB: 1.0
+                    };
+                } else {
+                    // 其他相机默认值
+                    defaultValues = {
+                        brightness: 0,
+                        contrast: 1.0,
+                        saturation: 1.0,
+                        hue: 0,
+                        gammaR: 1.0,
+                        gammaG: 1.0,
+                        gammaB: 1.0
+                    };
+                }
+
+                console.log('Default values for', normalizedMode, ':', defaultValues);
+
+                // 更新所有滑块的范围并重置为默认值
+                Object.keys(config).forEach(sliderId => {
+                    const slider = document.getElementById(sliderId);
+                    const range = config[sliderId];
+
+                    if (slider) {
+                        console.log(`Updating slider ${sliderId}: min=${range.min}, max=${range.max}, step=${range.step}, value=${defaultValues[sliderId]}`);
+
+                        // 更新范围
+                        slider.min = range.min;
+                        slider.max = range.max;
+                        slider.step = range.step;
+
+                        // 重置为默认值
+                        slider.value = defaultValues[sliderId];
+
+                        // 更新显示值
+                        const valueDisplay = document.getElementById(sliderId + 'Value');
+                        if (valueDisplay) {
+                            valueDisplay.textContent = defaultValues[sliderId];
+                        }
+
+                        // 触发input事件以确保事件监听器被调用
+                        slider.dispatchEvent(new Event('input', { bubbles: true }));
+                    } else {
+                        console.warn(`Slider ${sliderId} not found!`);
+                    }
+                });
+
+                // 应用新的滤镜设置
+                this.applyFilters();
+            }
+
+
+
+
+
+            loadDefaultImage(src = './template/default/img/DroitStock_195716954_Medium.jpg') {
+                const defaultImg = new Image();
+                defaultImg.onload = () => {
+                    this.showImagePreview(defaultImg);
+                    this.originalImage = defaultImg;
+                    this.setupFilterCanvas(defaultImg);
+                    this.applyFilters();
+                    this.disableControls(false);
+                    this.updatePreviewTitle("Default picture");
+                };
+                defaultImg.onerror = () => {
+                    console.error('Default image loading failed:', src);
+                    this.createFallbackImage();
+                };
+                defaultImg.src = src;
+            }
+
+            updatePreviewTitle(filename = "Default picture") {
+                const previewTitle = document.querySelector('.preview-section h3');
+                // previewTitle.textContent = `效果预览 - ${filename}`;
+            }
+
+            showUploadArea() {
+                const uploadArea = document.getElementById('uploadArea');
+                const imagePreview = document.getElementById('imagePreview');
+
+                uploadArea.style.display = 'block';
+                imagePreview.style.display = 'none';
+
+                // 重置滤镜参数
+                this.resetFilters();
+
+                // 重置预览标题
+                this.updatePreviewTitle("Default picture");
+            }
+
+            // 创建备用图片（当默认图片加载失败时）
+            createFallbackImage() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 800;
+                canvas.height = 600;
+                const ctx = canvas.getContext('2d');
+
+                // 创建渐变背景
+                const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                gradient.addColorStop(0, '#4facfe');
+                gradient.addColorStop(1, '#00f2fe');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // 添加文字说明
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 28px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('V105 Filter tool', canvas.width / 2, canvas.height / 2 - 40);
+                ctx.font = '18px Arial';
+                ctx.fillText('Upload ImageOr edit with the default image.', canvas.width / 2, canvas.height / 2);
+                ctx.font = '16px Arial';
+                ctx.fillText('Adjust the left parameter to view the real-time effect', canvas.width / 2, canvas.height / 2 + 30);
+
+                // 转换为图片
+                const img = new Image();
+                img.onload = () => {
+                    this.showImagePreview(img);
+                    this.originalImage = img;
+                    this.setupFilterCanvas(img);
+                    this.applyFilters();
+                    this.disableControls(false);
+                };
+                img.src = canvas.toDataURL('image/png');
+            }
+
+            // 添加方法：根据相机模式获取对应的文件后缀
+            getFileExtensionByMode(mode) {
+                // Pro系列相机
+                const proSeries = ['fine', 'professional', 'newV08Pro', 'extended'];
+                // Air系列相机
+                const airSeries = ['D72Kamera']; // DC08已经被标准化为D72Kamera
+
+                if (proSeries.includes(mode)) {
+                    return '.pro';
+                } else if (airSeries.includes(mode)) {
+                    return '.air';
+                } else {
+                    return '.dld'; // 默认后缀
+                }
+            }
+
+
+
+
+            // 修改 saveParameters 方法
+            saveParameters() {
+                const parameters = {
+                    brightness: parseInt(document.getElementById('brightness').value),
+                    contrast: parseFloat(document.getElementById('contrast').value),
+                    saturation: parseFloat(document.getElementById('saturation').value),
+                    hue: parseInt(document.getElementById('hue').value),
+                    gammaR: parseFloat(document.getElementById('gammaR').value),
+                    gammaG: parseFloat(document.getElementById('gammaG').value),
+                    gammaB: parseFloat(document.getElementById('gammaB').value)
+                };
+
+                console.log('saveParameters called, currentMode:', this.currentMode, 'parameters:', parameters);
+
+                // 生成相机可识别的参数文件内容
+                let content = "";
+
+                // 检查是否是D72或DC08相机
+                const isD72OrDC08 = (this.currentMode === 'D72Kamera');
+
+                if (isD72OrDC08 && window.D72KameraFilters) {
+                    content = window.D72KameraFilters.generateD72ParameterFile(parameters);
+                } else {
+                    // 第一行：7个基本参数
+                    content += `${parameters.brightness}, ${parameters.contrast.toFixed(2)}, ${parameters.saturation.toFixed(2)}, ${parameters.hue}, ${parameters.gammaR.toFixed(2)}, ${parameters.gammaG.toFixed(2)}, ${parameters.gammaB.toFixed(2)}\n`;
+
+                    // 3x3颜色矩阵（乘以1000后的整数值）
+                    const colorMatrix = this.generateColorMatrix(parameters);
+                    content += `${colorMatrix[0]}, ${colorMatrix[1]}, ${colorMatrix[2]}, \n`;
+                    content += `${colorMatrix[3]}, ${colorMatrix[4]}, ${colorMatrix[5]}, \n`;
+                    content += `${colorMatrix[6]}, ${colorMatrix[7]}, ${colorMatrix[8]}\n`;
+
+                    // 三个通道的查找表（LUT）
+                    const lutR = this.generateLUT(parameters, 'R');
+                    const lutG = this.generateLUT(parameters, 'G');
+                    const lutB = this.generateLUT(parameters, 'B');
+
+                    content += lutR.join(', ') + '\n';
+                    content += lutG.join(', ') + '\n';
+                    content += lutB.join(', ') + '\n';
+                }
+
+                // 根据相机模式获取文件后缀
+                const fileExtension = this.getFileExtensionByMode(this.currentMode);
+                console.log('Saving file with extension:', fileExtension);
+
+                // 创建下载链接
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.download = 'camera' + fileExtension; // 使用动态后缀
+                link.href = url;
+                link.click();
+
+                // 清理URL
+                URL.revokeObjectURL(url);
+            }
+
+
+
+            // 修改 generateColorMatrix 方法
+            generateColorMatrix(parameters) {
+                const ccMatrix = [
+                    [0, 0, 0],
+                    [0, 0, 0],
+                    [0, 0, 0]
+                ];
+
+                if (window.V105Filters && window.V105Filters.makeCCMatrix) {
+                    window.V105Filters.makeCCMatrix(
+                        parameters.saturation,
+                        parameters.hue,
+                        ccMatrix
+                    );
+
+                    // 将矩阵值乘以1024并取整，以匹配相机格式
+                    return [
+                        Math.round(ccMatrix[0][0] * 1024),
+                        Math.round(ccMatrix[0][1] * 1024),
+                        Math.round(ccMatrix[0][2] * 1024),
+                        Math.round(ccMatrix[1][0] * 1024),
+                        Math.round(ccMatrix[1][1] * 1024),
+                        Math.round(ccMatrix[1][2] * 1024),
+                        Math.round(ccMatrix[2][0] * 1024),
+                        Math.round(ccMatrix[2][1] * 1024),
+                        Math.round(ccMatrix[2][2] * 1024)
+                    ];
+                }
+
+                // 备用方案，如果 V105_filters.js 不可用
+                const sat = parameters.saturation;
+                const rw = 0.3086;
+                const gw = 0.6094;
+                const bw = 0.0820;
+
+                const matrix = [
+                    (1.0 - sat) * rw + sat, (1.0 - sat) * rw, (1.0 - sat) * rw,
+                    (1.0 - sat) * gw, (1.0 - sat) * gw + sat, (1.0 - sat) * gw,
+                    (1.0 - sat) * bw, (1.0 - sat) * bw, (1.0 - sat) * bw + sat
+                ];
+
+                // 备用方案也使用1024
+                return matrix.map(value => Math.round(value * 1024));
+            }
+
+
+            generateLUT(parameters, channel) {
+                const segDLookupTable = new Array(256);
+                for (let i = 0; i < 256; i++) {
+                    segDLookupTable[i] = [0, 0, 0];
+                }
+
+                if (window.V105Filters && window.V105Filters.makeSegDLookupTable) {
+                    window.V105Filters.makeSegDLookupTable(
+                        parameters.brightness,
+                        parameters.contrast,
+                        parameters.gammaR,
+                        parameters.gammaG,
+                        parameters.gammaB,
+                        segDLookupTable
+                    );
+
+                    // 根据通道返回对应的LUT
+                    const channelIndex = channel === 'R' ? 0 : channel === 'G' ? 1 : 2;
+                    return segDLookupTable.map(item => Math.round(item[channelIndex]));
+                }
+
+                // 备用方案，如果 V105_filters.js 不可用
+                const lut = [];
+                const gamma = channel === 'R' ? parameters.gammaR :
+                    channel === 'G' ? parameters.gammaG : parameters.gammaB;
+
+                for (let i = 0; i < 256; i++) {
+                    let value = Math.pow(i / 255, 1 / gamma) * 255;
+                    value = value + parameters.brightness;
+                    value = (value - 128) * parameters.contrast + 128;
+                    value = Math.max(0, Math.min(255, value));
+                    lut.push(Math.round(value));
+                }
+
+                return lut;
+            }
+
+            calculateChecksum(parameters) {
+                const str = Object.values(parameters).join('');
+                let checksum = 0;
+                for (let i = 0; i < str.length; i++) {
+                    checksum = (checksum + str.charCodeAt(i)) % 256;
+                }
+                return checksum.toString(16).padStart(2, '0');
+            }
+
+
+            // 修改 loadParameters 方法
+            loadParameters(event) {
+                const file = event.target.files[0];
+                if (!file) {
+                    event.target.value = '';
+                    return;
+                }
+
+                // 根据当前相机模式获取允许的文件后缀
+                let allowedExtensions = ['.dld']; // 默认支持.dld
+
+                if (this.currentMode) {
+                    const primaryExtension = this.getFileExtensionByMode(this.currentMode);
+                    allowedExtensions = [primaryExtension, '.dld']; // 同时支持新后缀和旧的.dld
+                }
+
+                console.log('Current mode:', this.currentMode, 'Allowed extensions:', allowedExtensions);
+
+                // 检查文件后缀
+                const fileName = file.name.toLowerCase();
+                const isValidExtension = allowedExtensions.some(ext => fileName.endsWith(ext));
+
+                if (!isValidExtension) {
+                    alert(`请选择有效的参数文件 (${allowedExtensions.join(', ')})！`);
+                    event.target.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const content = e.target.result;
+                        const parameters = this.parseFLTFile(content);
+
+                        // 更新滑块值
+                        document.getElementById('brightness').value = parameters.brightness;
+                        document.getElementById('contrast').value = parameters.contrast;
+                        document.getElementById('saturation').value = parameters.saturation;
+                        document.getElementById('hue').value = parameters.hue;
+                        document.getElementById('gammaR').value = parameters.gammaR;
+                        document.getElementById('gammaG').value = parameters.gammaG;
+                        document.getElementById('gammaB').value = parameters.gammaB;
+
+                        // 更新显示值
+                        document.getElementById('brightnessValue').textContent = parameters.brightness;
+                        document.getElementById('contrastValue').textContent = parameters.contrast;
+                        document.getElementById('saturationValue').textContent = parameters.saturation;
+                        document.getElementById('hueValue').textContent = parameters.hue;
+                        document.getElementById('gammaRValue').textContent = parameters.gammaR;
+                        document.getElementById('gammaGValue').textContent = parameters.gammaG;
+                        document.getElementById('gammaBValue').textContent = parameters.gammaB;
+
+                        // 应用新参数
+                        this.applyFilters();
+
+                        alert('Filter has been applied!');
+
+                    } catch (error) {
+                        console.error('Parameter file parsing failed:', error);
+                        alert('Parameter file format error, please check the file content!');
+                    }
+
+                    // 重置文件输入
+                    event.target.value = '';
+                };
+
+                reader.readAsText(file);
+            }
+
+            // 解析FLT文件格式
+            parseFLTFile(content) {
+                const lines = content.split('\n').filter(line => line.trim() !== '');
+
+                if (lines.length < 4) {
+                    throw new Error('File format error: insufficient number of lines');
+                }
+
+                // 解析第一行：7个基本参数
+                const basicParams = lines[0].split(',').map(param => parseFloat(param.trim()));
+                if (basicParams.length < 7) {
+                    throw new Error('File format error: Insufficient basic parameters of less than 7.');
+                }
+
+                const parameters = {
+                    brightness: Math.round(basicParams[0]),
+                    contrast: parseFloat(basicParams[1].toFixed(2)),
+                    saturation: parseFloat(basicParams[2].toFixed(2)),
+                    hue: Math.round(basicParams[3]),
+                    gammaR: parseFloat(basicParams[4].toFixed(2)),
+                    gammaG: parseFloat(basicParams[5].toFixed(2)),
+                    gammaB: parseFloat(basicParams[6].toFixed(2))
+                };
+
+                return parameters;
+            }
+
+            parseParametersFile(content) {
+                const lines = content.split('\n');
+                const parameters = {
+                    brightness: 0,
+                    contrast: 1.0,
+                    saturation: 1.0,
+                    hue: 0,
+                    gammaR: 1.0,
+                    gammaG: 1.0,
+                    gammaB: 1.0
+                };
+
+                for (let line of lines) {
+                    line = line.trim();
+
+                    // 跳过注释和空行
+                    if (!line || line.startsWith('#')) continue;
+
+                    // 支持多种分隔符: = : 
+                    let separator = '=';
+                    if (line.includes(':')) separator = ':';
+
+                    const [key, value] = line.split(separator).map(part => part.trim());
+                    const upperKey = key.toUpperCase();
+
+                    switch (upperKey) {
+                        case 'BRIGHTNESS':
+                        case 'EXPOSURE':
+                            parameters.brightness = parseInt(value) || 0;
+                            break;
+                        case 'CONTRAST':
+                            parameters.contrast = parseFloat(value) || 1.0;
+                            break;
+                        case 'SATURATION':
+                            parameters.saturation = parseFloat(value) || 1.0;
+                            break;
+                        case 'HUE':
+                        case 'HUE_ROTATE':
+                            parameters.hue = parseInt(value) || 0;
+                            break;
+                        case 'GAMMA_R':
+                        case 'GAMMA_RED':
+                            parameters.gammaR = parseFloat(value) || 1.0;
+                            break;
+                        case 'GAMMA_G':
+                        case 'GAMMA_GREEN':
+                            parameters.gammaG = parseFloat(value) || 1.0;
+                            break;
+                        case 'GAMMA_B':
+                        case 'GAMMA_BLUE':
+                            parameters.gammaB = parseFloat(value) || 1.0;
+                            break;
+                    }
+                }
+
+                return parameters;
+            }
+
+            applyPixelFilters(imageData, filters) {
+                const data = imageData.data;
+
+                for (let i = 0; i < data.length; i += 4) {
+                    let r = data[i];
+                    let g = data[i + 1];
+                    let b = data[i + 2];
+
+                    // 应用亮度调整
+                    r = this.clamp(r + filters.brightness);
+                    g = this.clamp(g + filters.brightness);
+                    b = this.clamp(b + filters.brightness);
+
+                    // 应用对比度调整
+                    r = this.clamp((r - 128) * filters.contrast + 128);
+                    g = this.clamp((g - 128) * filters.contrast + 128);
+                    b = this.clamp((b - 128) * filters.contrast + 128);
+
+                    // 应用饱和度调整
+                    const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+                    r = this.clamp(gray + (r - gray) * filters.saturation);
+                    g = this.clamp(gray + (g - gray) * filters.saturation);
+                    b = this.clamp(gray + (b - gray) * filters.saturation);
+
+                    // 应用色相调整（转换为HSL再转换回RGB）
+                    const hsl = this.rgbToHsl(r, g, b);
+                    hsl[0] = (hsl[0] + filters.hue / 360) % 1;
+                    if (hsl[0] < 0) hsl[0] += 1;
+                    const rgb = this.hslToRgb(hsl[0], hsl[1], hsl[2]);
+                    r = rgb[0];
+                    g = rgb[1];
+                    b = rgb[2];
+
+                    // 应用Gamma调整
+                    r = this.clamp(255 * Math.pow(r / 255, 1 / filters.gammaR));
+                    g = this.clamp(255 * Math.pow(g / 255, 1 / filters.gammaG));
+                    b = this.clamp(255 * Math.pow(b / 255, 1 / filters.gammaB));
+
+                    data[i] = r;
+                    data[i + 1] = g;
+                    data[i + 2] = b;
+                }
+            }
+
+            // RGB转HSL辅助函数
+            rgbToHsl(r, g, b) {
+                r /= 255;
+                g /= 255;
+                b /= 255;
+
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                let h, s, l = (max + min) / 2;
+
+                if (max === min) {
+                    h = s = 0; // achromatic
+                } else {
+                    const d = max - min;
+                    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+
+                    switch (max) {
+                        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                        case g: h = (b - r) / d + 2; break;
+                        case b: h = (r - g) / d + 4; break;
+                    }
+                    h /= 6;
+                }
+
+                return [h, s, l];
+            }
+
+            // HSL转RGB辅助函数
+            hslToRgb(h, s, l) {
+                let r, g, b;
+
+                if (s === 0) {
+                    r = g = b = l; // achromatic
+                } else {
+                    const hue2rgb = (p, q, t) => {
+                        if (t < 0) t += 1;
+                        if (t > 1) t -= 1;
+                        if (t < 1 / 6) return p + (q - p) * 6 * t;
+                        if (t < 1 / 2) return q;
+                        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+                        return p;
+                    };
+
+                    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                    const p = 2 * l - q;
+
+                    r = hue2rgb(p, q, h + 1 / 3);
+                    g = hue2rgb(p, q, h);
+                    b = hue2rgb(p, q, h - 1 / 3);
+                }
+
+                return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+            }
+
+            // 数值限制函数
+            clamp(value) {
+                return Math.max(0, Math.min(255, value));
+            }
+
+            // 修改 init 方法，更新文件输入框的 accept 属性
+            init() {
+                this.bindEvents();
+                this.disableControls(true);
+                // 不再自动加载默认图片，等待用户选择
+                console.log('Filter App Initialization completed');
+
+                // 初始设置文件输入框的 accept 属性
+                this.updateFileInputAccept();
+            }
+
+            // 添加方法：更新文件输入框的 accept 属性
+            updateFileInputAccept() {
+                const paramsFileInput = document.getElementById('paramsFileInput');
+
+                // 根据当前相机模式设置 accept 属性
+                if (this.currentMode) {
+                    const primaryExtension = this.getFileExtensionByMode(this.currentMode);
+                    // 同时接受新旧格式
+                    paramsFileInput.accept = `${primaryExtension},.dld`;
+                } else {
+                    paramsFileInput.accept = '.dld'; // 默认
+                }
+            }
+
+            bindEvents() {
+
+                document.querySelectorAll('.thumbnail-item').forEach(thumb => {
+                    thumb.addEventListener('click', (e) => {
+                        const src = e.currentTarget.dataset.src;
+                        this.loadDefaultImage(src);
+
+                        // 高亮显示选中的缩略图
+                        document.querySelectorAll('.thumbnail-item').forEach(item => {
+                            item.classList.remove('active');
+                        });
+                        e.currentTarget.classList.add('active');
+                    });
+                });
+                // 文件上传事件
+                const uploadArea = document.getElementById('uploadArea');
+                const fileInput = document.getElementById('fileInput');
+                const paramsFileInput = document.getElementById('paramsFileInput');
+
+
+
+
+                let fileInputClicked = false;
+
+                // 点击上传区域
+                uploadArea.addEventListener('click', (e) => {
+                    if (!fileInputClicked) {
+                        fileInputClicked = true;
+                        fileInput.click();
+
+                        // 重置标志
+                        setTimeout(() => {
+                            fileInputClicked = false;
+                        }, 100);
+                    }
+                });
+
+                // 文件选择变化 - 图片上传
+                fileInput.addEventListener('change', (e) => {
+                    this.handleFileSelect(e);
+                });
+
+                // 拖拽事件
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('drag-over');
+                });
+
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('drag-over');
+                });
+
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('drag-over');
+                    this.handleFileDrop(e);
+                });
+
+                // 滑块事件
+                const sliders = ['brightness', 'contrast', 'saturation', 'hue', 'gammaR', 'gammaG', 'gammaB'];
+                sliders.forEach(sliderId => {
+                    const slider = document.getElementById(sliderId);
+                    const valueDisplay = document.getElementById(sliderId + 'Value');
+
+                    slider.addEventListener('input', (e) => {
+                        valueDisplay.textContent = e.target.value;
+                        this.applyFilters();
+                    });
+                });
+
+                // 预设按钮事件
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const preset = e.target.dataset.preset;
+                        this.applyPreset(preset);
+                    });
+                });
+
+                // 操作按钮事件 - 确保只绑定一次
+                this.ensureSingleEventBinding('resetBtn', 'click', () => {
+                    this.resetFilters();
+                });
+
+                this.ensureSingleEventBinding('downloadBtn', 'click', () => {
+                    this.downloadImage();
+                });
+
+                // 保存参数按钮事件
+                this.ensureSingleEventBinding('saveParamsBtn', 'click', () => {
+                    this.saveParameters();
+                });
+
+                // 加载参数按钮事件 - 只绑定一次
+                this.ensureSingleEventBinding('loadFileBtn', 'click', () => {
+                    paramsFileInput.click();
+                });
+
+                // 参数文件选择事件
+                paramsFileInput.addEventListener('change', (e) => {
+                    this.loadParameters(e);
+                });
+
+                // 重新上传按钮事件
+                document.getElementById('showUploadBtn').addEventListener('click', () => {
+                    this.showUploadArea();
+                });
+            }
+
+            // 添加确保单一事件绑定的方法
+            ensureSingleEventBinding(elementId, eventType, handler) {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    // 先移除所有相同类型的事件监听器
+                    element.replaceWith(element.cloneNode(true));
+                    // 重新绑定事件
+                    document.getElementById(elementId).addEventListener(eventType, handler);
+                }
+            }
+
+            handleFileSelect(event) {
+                const file = event.target.files[0];
+                if (file && this.isImageFile(file)) {
+                    this.processFile(file);
+                } else if (file && !this.isImageFile(file)) {
+                    alert('Please select a valid image file!');
+                }
+                // 重置文件输入，以便可以选择同一文件再次上传
+                event.target.value = '';
+            }
+
+            handleFileDrop(event) {
+                const file = event.dataTransfer.files[0];
+                if (file && this.isImageFile(file)) {
+                    this.processFile(file);
+                } else {
+                    alert('Please drag and drop a valid image file!');
+                }
+            }
+
+            isImageFile(file) {
+                return file.type.startsWith('image/');
+            }
+
+            processFile(file) {
+                const reader = new FileReader();
+
+                reader.onload = (e) => {
+                    const image = new Image();
+                    image.onload = () => {
+                        this.showImagePreview(image);
+                        this.originalImage = image;
+                        this.setupFilterCanvas(image);
+                        this.applyFilters();
+                        this.disableControls(false);
+                        // 更新预览标题为上传的文件名
+                        this.updatePreviewTitle(file.name);
+                    };
+                    image.src = e.target.result;
+                };
+
+                reader.readAsDataURL(file);
+            }
+
+            showImagePreview(image) {
+                const uploadArea = document.getElementById('uploadArea');
+                const imagePreview = document.getElementById('imagePreview');
+
+                // 隐藏上传区域，显示预览区域
+                uploadArea.style.display = 'none';
+                imagePreview.style.display = 'block';
+
+                // 设置预览Canvas
+                const canvas = document.getElementById('previewCanvas');
+                const ctx = canvas.getContext('2d');
+
+                const maxWidth = 800;
+                const scale = Math.min(maxWidth / image.width, 1);
+
+                canvas.width = image.width * scale;
+                canvas.height = image.height * scale;
+
+                ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+                // 移除原图显示相关代码
+            }
+
+            setupFilterCanvas(image) {
+                const canvas = document.getElementById('filteredImage');
+                this.filteredCanvas = canvas;
+                this.filteredCtx = canvas.getContext('2d');
+
+                // 固定效果图宽度为800px，高度按比例计算
+                const targetWidth = 800;
+                const scale = targetWidth / image.width;
+                canvas.width = targetWidth;
+                canvas.height = image.height * scale;
+
+                // 使用高质量缩放
+                this.filteredCtx.imageSmoothingEnabled = true;
+                this.filteredCtx.imageSmoothingQuality = 'high';
+
+                this.filteredCtx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            }
+
+            applyFilters() {
+                if (!this.originalImage || this.isProcessing) return;
+
+                this.isProcessing = true;
+
+                // 获取滤镜值
+                const filters = {
+                    brightness: parseInt(document.getElementById('brightness').value),
+                    contrast: parseFloat(document.getElementById('contrast').value),
+                    saturation: parseFloat(document.getElementById('saturation').value),
+                    hue: parseInt(document.getElementById('hue').value),
+                    gammaR: parseFloat(document.getElementById('gammaR').value),
+                    gammaG: parseFloat(document.getElementById('gammaG').value),
+                    gammaB: parseFloat(document.getElementById('gammaB').value)
+                };
+
+                // 重新绘制图像（使用固定800px宽度）
+                this.filteredCtx.drawImage(this.originalImage, 0, 0, this.filteredCanvas.width, this.filteredCanvas.height);
+
+                // 获取图像数据
+                const imageData = this.filteredCtx.getImageData(0, 0, this.filteredCanvas.width, this.filteredCanvas.height);
+
+                // 使用 V105_filters.js 中的算法处理图像
+                this.applyV105Filters(imageData.data, this.filteredCanvas.width, this.filteredCanvas.height, filters);
+
+                this.filteredCtx.putImageData(imageData, 0, 0);
+
+                this.isProcessing = false;
+            }
+
+            // 添加 applyV105Filters 方法，使用 V105_filters.js 中的算法
+            applyV105Filters(pixels, width, height, filters) {
+                // 如果是D72相机或DC08相机，使用专门的滤镜处理
+                const isD72OrDC08 = (this.currentMode === 'D72Kamera') ||
+                    (this.currentMode === 'DC08Kamera' && window.D72KameraFilters);
+
+                if (isD72OrDC08 && window.D72KameraFilters) {
+                    window.D72KameraFilters.applyD72Filters(pixels, width, height, filters);
+                    return;
+                }
+
+
+                // 创建临时像素数组以保持精度
+                const tempPixels = new Float32Array(pixels.length);
+                for (let i = 0; i < pixels.length; i++) {
+                    tempPixels[i] = pixels[i];
+                }
+
+                // 步骤1: 应用色彩校正矩阵（先做颜色变换）
+                const ccMatrix = [
+                    [0, 0, 0],
+                    [0, 0, 0],
+                    [0, 0, 0]
+                ];
+
+                if (window.V105Filters && window.V105Filters.makeCCMatrix) {
+                    window.V105Filters.makeCCMatrix(
+                        filters.saturation,
+                        filters.hue,
+                        ccMatrix
+                    );
+                }
+
+                // 使用更高精度的矩阵应用
+                this.applyHighPrecisionMatrix(tempPixels, width, height, ccMatrix);
+
+                // 步骤2: 应用分段查找表（后做亮度/对比度/伽马调整）
+                const segDLookupTable = new Array(256);
+                for (let i = 0; i < 256; i++) {
+                    segDLookupTable[i] = [0, 0, 0];
+                }
+
+                if (window.V105Filters && window.V105Filters.makeSegDLookupTable) {
+                    window.V105Filters.makeSegDLookupTable(
+                        filters.brightness,
+                        filters.contrast,
+                        filters.gammaR,
+                        filters.gammaG,
+                        filters.gammaB,
+                        segDLookupTable
+                    );
+                }
+
+                // 应用查找表
+                if (window.V105Filters && window.V105Filters.applySegDLookupTableRGBA) {
+                    // 先将浮点像素转换回整数
+                    const intPixels = new Uint8ClampedArray(pixels.length);
+                    for (let i = 0; i < tempPixels.length; i++) {
+                        intPixels[i] = Math.round(tempPixels[i]);
+                    }
+
+                    window.V105Filters.applySegDLookupTableRGBA(intPixels, width, height, segDLookupTable);
+
+                    // 复制回原始像素数组
+                    for (let i = 0; i < pixels.length; i++) {
+                        pixels[i] = intPixels[i];
+                    }
+                }
+
+                this.validateColorValues(pixels);
+            }
+
+            // 高精度矩阵应用方法
+            applyHighPrecisionMatrix(pixels, width, height, matrix) {
+                const size = width * height * 4;
+
+                for (let i = 0; i < size; i += 4) {
+                    const r = pixels[i] / 255.0;
+                    const g = pixels[i + 1] / 255.0;
+                    const b = pixels[i + 2] / 255.0;
+
+                    // 使用浮点数运算提高精度
+                    const newR = matrix[0][0] * r + matrix[0][1] * g + matrix[0][2] * b;
+                    const newG = matrix[1][0] * r + matrix[1][1] * g + matrix[1][2] * b;
+                    const newB = matrix[2][0] * r + matrix[2][1] * g + matrix[2][2] * b;
+
+                    // 转换回0-255范围并限制
+                    pixels[i] = this.clampHighPrecision(newR * 255);
+                    pixels[i + 1] = this.clampHighPrecision(newG * 255);
+                    pixels[i + 2] = this.clampHighPrecision(newB * 255);
+                }
+            }
+
+            // 高精度限制函数
+            clampHighPrecision(value) {
+                return Math.max(0, Math.min(255, value));
+            }
+
+            validateColorValues(pixels) {
+                for (let i = 0; i < pixels.length; i += 4) {
+                    pixels[i] = this.clamp(pixels[i]);     // R
+                    pixels[i + 1] = this.clamp(pixels[i + 1]); // G
+                    pixels[i + 2] = this.clamp(pixels[i + 2]); // B
+                    // Alpha通道保持不变
+                }
+            }
+
+            clamp(value) {
+                return Math.max(0, Math.min(255, Math.round(value)));
+            }
+
+            applyCSSFilters(filters) {
+                // 使用CSS滤镜作为简单实现
+                let filterString = '';
+
+                // 亮度调整 (CSS的brightness范围是0-∞，我们做适当映射)
+                filterString += `brightness(${1 + filters.brightness / 100}) `;
+
+                // 对比度
+                filterString += `contrast(${filters.contrast}) `;
+
+                // 饱和度
+                filterString += `saturate(${filters.saturation}) `;
+
+                // 色相旋转
+                filterString += `hue-rotate(${filters.hue}deg) `;
+
+                // 应用滤镜
+                this.filteredCanvas.style.filter = filterString;
+            }
+
+            // 修改 applyPreset 方法，确保DC08使用D72的预设
+            applyPreset(presetName) {
+                let presets;
+
+                // 根据当前相机模式使用不同的预设参数
+                if (this.currentMode === 'D72Kamera') {  // DC08已经被标准化为D72Kamera
+                    // D72和DC08相机专用预设参数（brightness和contrast范围0-255）
+                    presets = {
+                        custom: {
+                            brightness: 128,  // 中性值
+                            contrast: 128,    // 中性值
+                            saturation: 1.0,
+                            hue: 0,
+                            gammaR: 1.0,
+                            gammaG: 1.0,
+                            gammaB: 1.0
+                        },
+                        standard: {
+                            brightness: 150,  // 比128亮一些
+                            contrast: 140,    // 比128对比度高一些
+                            saturation: 1.0,
+                            hue: 0,
+                            gammaR: 1.0,
+                            gammaG: 1.0,
+                            gammaB: 1.0
+                        },
+                        retro: {
+                            brightness: 110,  // 比128暗一些
+                            contrast: 140,    // 比128对比度高一些
+                            saturation: 1,
+                            hue: -5,
+                            gammaR: 1,
+                            gammaG: 1,
+                            gammaB: 0.9
+                        },
+                        grayscale: {
+                            brightness: 128,
+                            contrast: 128,
+                            saturation: 0,    // 关键：饱和度设为0
+                            hue: 0,
+                            gammaR: 1.0,
+                            gammaG: 1.0,
+                            gammaB: 1.0
+                        }
+                    };
+                } else {
+                    // 其他相机模式的预设参数
+                    presets = {
+                        custom: {
+                            brightness: 0,
+                            contrast: 1.0,
+                            saturation: 1.0,
+                            hue: 0,
+                            gammaR: 1.0,
+                            gammaG: 1.0,
+                            gammaB: 1.0
+                        },
+                        standard: {
+                            brightness: 15,
+                            contrast: 1.15,
+                            saturation: 1.05,
+                            hue: 0,
+                            gammaR: 1.05,
+                            gammaG: 1.0,
+                            gammaB: 0.95
+                        },
+                        retro: {
+                            brightness: -20,
+                            contrast: 1.25,
+                            saturation: 0.85,
+                            hue: 15,
+                            gammaR: 1.15,
+                            gammaG: 1.1,
+                            gammaB: 0.85
+                        },
+                        grayscale: {
+                            brightness: 5,
+                            contrast: 1.1,
+                            saturation: 0,
+                            hue: 0,
+                            gammaR: 1.0,
+                            gammaG: 1.0,
+                            gammaB: 1.0
+                        }
+                    };
+                }
+
+                const preset = presets[presetName] || presets.custom;
+
+                // 更新滑块和显示值
+                Object.keys(preset).forEach(key => {
+                    const slider = document.getElementById(key);
+                    const valueDisplay = document.getElementById(key + 'Value');
+
+                    if (slider && valueDisplay) {
+                        slider.value = preset[key];
+                        valueDisplay.textContent = preset[key];
+                        // 触发input事件
+                        slider.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                });
+
+                // 应用预设
+                this.applyFilters();
+            }
+
+
+
+
+            // 修改 resetFilters 方法
+            resetFilters() {
+                console.log('resetFilters called, currentMode:', this.currentMode);
+                let defaults;
+
+                if (this.currentMode === 'D72Kamera') {  // DC08已经被标准化为D72Kamera
+                    // D72和DC08相机默认值：brightness和contrast为128，其他为中性值
+                    defaults = {
+                        brightness: 128,
+                        contrast: 128,
+                        saturation: 1.0,
+                        hue: 0,
+                        gammaR: 1.0,
+                        gammaG: 1.0,
+                        gammaB: 1.0
+                    };
+                } else {
+                    // 其他相机默认值
+                    defaults = {
+                        brightness: 0,
+                        contrast: 1.0,
+                        saturation: 1.0,
+                        hue: 0,
+                        gammaR: 1.0,
+                        gammaG: 1.0,
+                        gammaB: 1.0
+                    };
+                }
+
+                console.log('Resetting to defaults:', defaults);
+
+                Object.keys(defaults).forEach(key => {
+                    const slider = document.getElementById(key);
+                    const valueDisplay = document.getElementById(key + 'Value');
+
+                    if (slider && valueDisplay) {
+                        slider.value = defaults[key];
+                        valueDisplay.textContent = defaults[key];
+                        // 触发input事件
+                        slider.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                });
+
+                this.applyFilters();
+            }
+
+
+
+
+
+
+            // 修改 downloadImage 方法，同样使用 V105_filters.js 算法
+            downloadImage() {
+                if (!this.filteredCanvas) {
+                    alert('Please first Upload Image!');
+                    return;
+                }
+
+                // 创建一个临时Canvas，使用原图尺寸
+                const tempCanvas = document.createElement('canvas');
+                const tempCtx = tempCanvas.getContext('2d');
+
+                // 设置Canvas尺寸为原图尺寸（不缩放）
+                tempCanvas.width = this.originalImage.width;
+                tempCanvas.height = this.originalImage.height;
+
+                // 绘制原图
+                tempCtx.drawImage(this.originalImage, 0, 0, tempCanvas.width, tempCanvas.height);
+
+                // 获取当前滤镜参数
+                const filters = {
+                    brightness: parseInt(document.getElementById('brightness').value),
+                    contrast: parseFloat(document.getElementById('contrast').value),
+                    saturation: parseFloat(document.getElementById('saturation').value),
+                    hue: parseInt(document.getElementById('hue').value),
+                    gammaR: parseFloat(document.getElementById('gammaR').value),
+                    gammaG: parseFloat(document.getElementById('gammaG').value),
+                    gammaB: parseFloat(document.getElementById('gammaB').value)
+                };
+
+                // 获取图像数据
+                const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+
+                // 使用 V105_filters.js 算法处理图像
+                this.applyV105Filters(imageData.data, tempCanvas.width, tempCanvas.height, filters);
+
+                tempCtx.putImageData(imageData, 0, 0);
+
+                // 下载处理后的图片（原图尺寸）
+                const link = document.createElement('a');
+                link.download = 'camera.png';
+                link.href = tempCanvas.toDataURL('image/png');
+                link.click();
+            }
+
+
+            disableControls(disabled) {
+                const sliders = document.querySelectorAll('input[type="range"]');
+                const buttons = document.querySelectorAll('.preset-btn, .btn');
+
+                sliders.forEach(slider => {
+                    slider.disabled = disabled;
+                });
+
+                buttons.forEach(button => {
+                    // 允许加载参数和重新上传按钮始终可用
+                    if (button.id !== 'loadFileBtn' && button.id !== 'showUploadBtn') {
+                        button.disabled = disabled;
+                    }
+                });
+            }
+        }
+    </script>
+
+
+</body></html>
