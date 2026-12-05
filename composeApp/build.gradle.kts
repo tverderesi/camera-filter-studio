@@ -22,7 +22,7 @@ kotlin {
         commonTest.dependencies { implementation(kotlin("test")) }
         val desktopTest by getting { resources.srcDir(rootProject.file("reference/goldens")) }
         androidMain.dependencies { implementation("androidx.activity:activity-compose:1.10.1") }
-        desktopMain.dependencies { implementation(compose.desktop.currentOs) }
+        val desktopMain by getting {\n            dependencies { implementation(compose.desktop.currentOs) }\n        }
     }
 }
 
