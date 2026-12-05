@@ -96,7 +96,7 @@ object ProfileEngine {
         val sat = Array(3) { r -> DoubleArray(3) { c -> lum[c] * (1 - s) + if (r == c) s else 0.0 } }
         val a = 1.0 / 3; val temp = 1 - cos(h); val q = sqrt(1.0 / 3) * sin(h)
         val hueM = arrayOf(doubleArrayOf(cos(h)+temp/3, a*temp-q, a*temp+q), doubleArrayOf(a*temp+q, cos(h)+a*temp, a*temp-q), doubleArrayOf(a*temp-q, a*temp+q, cos(h)+a*temp))
-        return multiply(sat, hueM).flatten().map { jsRound(it.coerceIn(-2.0, 2.0) * 1024) }
+        return multiply(sat, hueM).flatMap { row -> row.map { jsRound(it.coerceIn(-2.0, 2.0) * 1024) } }
     }
 
     private fun airMatrix(saturation: Double, hue: Int): List<Int> {
@@ -110,7 +110,7 @@ object ProfileEngine {
             val hm = arrayOf(doubleArrayOf(.299+.701*c+.168*n,.587-.587*c+.330*n,.114-.114*c-.497*n), doubleArrayOf(.299-.299*c-.328*n,.587+.413*c+.035*n,.114-.114*c+.292*n), doubleArrayOf(.299-.300*c+1.250*n,.587-.588*c-1.050*n,.114+.886*c-.203*n))
             result = multiply(sat, hm)
         }
-        return result.flatten().map { jsRound(it * 256).coerceIn(-512, 511) }
+        return result.flatMap { row -> row.map { jsRound(it * 256).coerceIn(-512, 511) } }
     }
 
     private fun airGamma(gamma: Double) = (0..1023).map { jsRound((it / 1023.0).pow(1 / gamma.coerceIn(.1, 3.0)) * 4095).coerceIn(0,4095) }
