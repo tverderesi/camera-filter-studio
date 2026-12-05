@@ -116,6 +116,12 @@ object ProfileEngine {
     private fun airGamma(gamma: Double) = (0..1023).map { jsRound((it / 1023.0).pow(1 / gamma.coerceIn(.1, 3.0)) * 4095).coerceIn(0,4095) }
     private fun multiply(a: Array<DoubleArray>, b: Array<DoubleArray>) = Array(3) { r -> DoubleArray(3) { c -> (0..2).sumOf { a[r][it] * b[it][c] } } }
     private fun jsRound(value: Double) = floor(value + .5).toInt()
-    private fun Double.f2() = (jsRound(this * 100) / 100.0).toString().let { if (it.substringAfter('.', "").length == 1) "${it}0" else it }
+    private fun Double.f2() = formatProfileDecimal(this)
     private fun Double.jsNumber() = if (this == toInt().toDouble()) toInt().toString() else toString()
+}
+
+// Sliders and parsed headers use nonnegative values with at most two displayed decimals.
+internal fun formatProfileDecimal(value: Double): String {
+    val hundredths = floor(value * 100 + 0.5).toInt()
+    return "${hundredths / 100}.${(hundredths % 100).toString().padStart(2, '0')}"
 }

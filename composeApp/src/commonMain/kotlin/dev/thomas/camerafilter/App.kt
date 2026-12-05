@@ -2,6 +2,7 @@ package dev.thomas.camerafilter
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -13,18 +14,39 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun CameraFilterStudio(onExport: (GeneratedProfile) -> Unit, onImport: (() -> Pair<String, String>?)? = null, previewImage: ImageBitmap? = null, previewName: String? = null, onChoosePreview: (() -> Unit)? = null, onImportPhotos: (() -> Unit)? = null) {
+fun CameraFilterStudio(
+    onExport: (GeneratedProfile) -> Unit,
+    onImport: (() -> Unit)? = null,
+    importedProfile: ProfileImport? = null,
+    storageMessage: String? = null,
+    previewImage: ImageBitmap? = null,
+    previewName: String? = null,
+    onChoosePreview: (() -> Unit)? = null,
+    onImportPhotos: (() -> Unit)? = null,
+) {
     var camera by remember { mutableStateOf(CameraModel.D53) }
     var p by remember { mutableStateOf(ProfileEngine.defaults(camera)) }
     var advanced by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var showAfter by remember { mutableStateOf(true) }
+    LaunchedEffect(importedProfile) {
+        if (importedProfile != null) {
+            when (val result = ProfileParser.parse(importedProfile.filename, importedProfile.contents)) {
+                is ParseResult.Success -> {
+                    camera = if (result.profile.format == ProfileFormat.AIR) CameraModel.D72 else CameraModel.D53
+                    p = result.profile.parameters
+                    error = null
+                }
+                is ParseResult.Error -> error = result.message
+            }
+        }
+    }
     val generated = remember(camera, p) { ProfileEngine.generate(camera, p) }
 
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-        Scaffold(topBar = { TopAppBar(title = { Text("Camera Filter Studio") }, subtitle = { Text("Offline profile workshop") }) }) { padding ->
+        Scaffold(topBar = { TopAppBar(title = { Text("Camera Filter Studio") }) }) { padding ->
             Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("Camera", style = MaterialTheme.typography.titleMedium)
                 var menu by remember { mutableStateOf(false) }
@@ -36,7 +58,7 @@ fun CameraFilterStudio(onExport: (GeneratedProfile) -> Unit, onImport: (() -> Pa
                 Text("Preview", style = MaterialTheme.typography.titleMedium)
                 if (previewImage != null) Image(previewImage, previewName ?: "Camera photo", Modifier.fillMaxWidth().heightIn(max = 360.dp), contentScale = ContentScale.Fit, colorFilter = if (showAfter) generated.previewFilter(p) else null)
                 else Text("Choose a camera photo for an approximate preview.", style = MaterialTheme.typography.bodySmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     onChoosePreview?.let { OutlinedButton(it) { Text("Preview photo") } }
                     if (previewImage != null) FilterChip(showAfter, { showAfter = !showAfter }, { Text(if (showAfter) "After" else "Before") })
                     onImportPhotos?.let { OutlinedButton(it) { Text("Import from camera") } }
@@ -52,11 +74,12 @@ fun CameraFilterStudio(onExport: (GeneratedProfile) -> Unit, onImport: (() -> Pa
                 ParamSlider("Red", p.gammaR, ProfileEngine.ranges(camera).getValue("gammaR")) { p = p.copy(gammaR = it) }
                 ParamSlider("Green", p.gammaG, ProfileEngine.ranges(camera).getValue("gammaG")) { p = p.copy(gammaG = it) }
                 ParamSlider("Blue", p.gammaB, ProfileEngine.ranges(camera).getValue("gammaB")) { p = p.copy(gammaB = it) }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton({ p = ProfileEngine.defaults(camera) }) { Text("Reset") }
-                    if (onImport != null) OutlinedButton({ onImport()?.let { (name, text) -> when (val result = ProfileParser.parse(name, text)) { is ParseResult.Success -> { p = result.profile.parameters; camera = if (result.profile.format == ProfileFormat.AIR) CameraModel.D72 else CameraModel.D53; error = null }; is ParseResult.Error -> error = result.message } } }) { Text("Import") }
+                    onImport?.let { OutlinedButton(it) { Text("Import profile") } }
                     Button({ onExport(generated) }) { Text("Export ${generated.filename}") }
                 }
+                storageMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 TextButton({ advanced = !advanced }) { Text(if (advanced) "Advanced ▾" else "Advanced ▸") }
                 if (advanced) {
@@ -83,7 +106,7 @@ private fun GeneratedProfile.previewFilter(p: FilterParameters): ColorFilter {
 @Composable private fun ParamSlider(label: String, value: Double, range: ParameterRange, set: (Double) -> Unit) {
     val snapped = { raw: Float -> (range.min + ((raw - range.min) / range.step).roundToInt() * range.step).coerceIn(range.min, range.max) }
     Column {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(label); Text(if (range.step < 1) "%.2f".format(value) else value.roundToInt().toString()) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(label); Text(if (range.step < 1) formatProfileDecimal(value) else value.roundToInt().toString()) }
         Slider(value.toFloat(), { set(snapped(it)) }, valueRange = range.min.toFloat()..range.max.toFloat())
     }
 }
