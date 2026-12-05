@@ -21,20 +21,27 @@ are retained under `reference/`. This project is not affiliated with that websit
 
 ## Standalone builds
 
-The [Standalone packages workflow](../../actions/workflows/packages.yml) builds all targets and attaches
-installers to a successful run. Open a run and scroll to **Artifacts**. Download and unzip the artifact for
-your device:
+Download installers directly from [GitHub Releases](../../releases). The [Standalone packages workflow](../../actions/workflows/packages.yml) also provides test-build artifacts.
 
 | Platform | Package |
 | --- | --- |
-| Apple silicon Mac | `CameraFilterStudio-macOS-arm64` (DMG) |
-| Intel Mac | `CameraFilterStudio-macOS-x64` (DMG) |
-| Windows x64 | `CameraFilterStudio-Windows-x64` (MSI) |
-| Android 8+ | `CameraFilterStudio-Android-debug` (APK) |
+| Apple silicon Mac | `CameraFilterStudio-macOS-arm64.dmg` |
+| Intel Mac | `CameraFilterStudio-macOS-x64.dmg` |
+| Windows x64 | `CameraFilterStudio-Windows-x64.msi` |
+| Android 8+ | `CameraFilterStudio-Android-debug.apk` |
 
 The desktop packages bundle Java and the app works offline once installed. These are development builds:
 macOS packages are not notarized, Windows installers are not Authenticode-signed, and the APK is
 debug-signed, not intended for a store release.
+
+### Cut a release
+
+After merging and testing on `main`, push a **new** version tag, such as `v0.1.0-preview.2` for a
+prerelease or `v0.1.0` for a regular release. Use `vMAJOR.MINOR.PATCH`, optionally with a SemVer
+prerelease suffix. The tag must point to a commit on `main` that contains the release workflow.
+The workflow builds and tests every platform, verifies the four installers, and adds `SHA256SUMS.txt`
+before publishing the draft. Existing releases and drafts are not overwritten. If an upload fails after a
+draft was created, review that draft before publishing or removing it; rerunning will not overwrite it.
 
 ### Build locally
 

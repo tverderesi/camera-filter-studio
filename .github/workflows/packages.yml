@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -96,3 +97,104 @@ jobs:
           name: CameraFilterStudio-Android-debug
           path: composeApp/build/outputs/apk/debug/composeApp-debug.apk
           if-no-files-found: error
+
+  assemble_release:
+    name: Verify release assets
+    needs: [desktop, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: CameraFilterStudio-*
+          path: packages
+          merge-multiple: false
+      - name: Collect exactly four installers and generate checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir release
+          collect() {
+            local label="$1" extension="$2"
+            local -a matching=()
+            [[ -d "packages/$label" ]]
+            mapfile -d '' matching < <(find "packages/$label" -type f -name "*.$extension" -print0)
+            [[ "${#matching[@]}" -eq 1 ]] || { echo "::error::Expected one $extension in $label"; exit 1; }
+            [[ -s "${matching[0]}" ]]
+            cp -- "${matching[0]}" "release/$label.$extension"
+          }
+          collect CameraFilterStudio-macOS-arm64 dmg
+          collect CameraFilterStudio-macOS-x64 dmg
+          collect CameraFilterStudio-Windows-x64 msi
+          collect CameraFilterStudio-Android-debug apk
+          cd release
+          sha256sum CameraFilterStudio-Android-debug.apk CameraFilterStudio-Windows-x64.msi \
+            CameraFilterStudio-macOS-arm64.dmg CameraFilterStudio-macOS-x64.dmg > SHA256SUMS.txt
+          sha256sum --check --strict SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: verified-release-assets
+          path: release/*
+          if-no-files-found: error
+
+  publish_release:
+    name: Publish GitHub release
+    needs: assemble_release
+    if: >-
+      github.event_name == 'push' && github.ref_type == 'tag' &&
+      github.event.created && !github.event.deleted &&
+      github.repository == 'tverderesi/camera-filter-studio'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: verified-release-assets
+          path: release
+      - name: Publish validated files through a draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          numeric='(0|[1-9][0-9]*)'
+          pre='(0|[1-9][0-9]*|[0-9a-zA-Z-]*[a-zA-Z-][0-9a-zA-Z-]*)'
+          version="^v$numeric\\.$numeric\\.$numeric(-$pre(\\.$pre)*)?$"
+          if [[ ! "$tag" =~ $version ]]; then
+            echo "::error::Expected vMAJOR.MINOR.PATCH, optionally followed by a SemVer prerelease suffix"
+            exit 1
+          fi
+          live_tag=$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)
+          [[ "$live_tag" == "$GITHUB_SHA" ]] || { echo "::error::Tag moved after this run started"; exit 1; }
+          relation=$(gh api "repos/$GH_REPO/compare/$GITHUB_SHA...main" --jq .status)
+          [[ "$relation" == identical || "$relation" == ahead ]] || { echo "::error::Release commit is not on main"; exit 1; }
+
+          existing=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')
+          if grep -Fxq -- "$tag" <<< "$existing"; then
+            echo "::error::A release or draft already exists for this tag; no assets were changed"
+            exit 1
+          fi
+
+          cd release
+          files=(
+            CameraFilterStudio-Android-debug.apk
+            CameraFilterStudio-Windows-x64.msi
+            CameraFilterStudio-macOS-arm64.dmg
+            CameraFilterStudio-macOS-x64.dmg
+          )
+          sha256sum "${files[@]}" | cmp - SHA256SUMS.txt
+          flags=()
+          if [[ "$tag" == *-* ]]; then flags+=(--prerelease); fi
+          notes=$(printf 'Development builds: macOS is not notarized, Windows is unsigned, and Android uses a debug signature.\n\nSee SHA256SUMS.txt to verify downloads. Built and tested from commit %s.' "$GITHUB_SHA")
+          gh release create "$tag" "${files[@]}" SHA256SUMS.txt --draft --verify-tag --title "Camera Filter Studio $tag" --notes "$notes" "${flags[@]}"
+          expected=$(printf '%s\n' "${files[@]}" SHA256SUMS.txt | sort)
+          uploaded=$(gh release view "$tag" --json assets --jq '.assets[].name' | sort)
+          [[ "$uploaded" == "$expected" ]] || { echo "::error::Release assets did not match; release remains a draft"; exit 1; }
+          gh release edit "$tag" --draft=false
