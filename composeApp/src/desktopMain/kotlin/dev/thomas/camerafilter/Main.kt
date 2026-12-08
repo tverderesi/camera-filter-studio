@@ -2,6 +2,7 @@ package dev.thomas.camerafilter
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -30,7 +31,15 @@ fun main(args: Array<String>) {
     }
 
     application {
-        Window(onCloseRequest = ::exitApplication, title = "Camera Filter Studio") {
+        val appIcon = remember {
+            BitmapPainter(
+                Image.makeFromEncoded(
+                    requireNotNull(ProfileEngine::class.java.getResourceAsStream("/camera-filter-studio.png"))
+                        .use { it.readBytes() },
+                ).toComposeImageBitmap(),
+            )
+        }
+        Window(onCloseRequest = ::exitApplication, title = "Camera Filter Studio", icon = appIcon) {
             var preview by remember { mutableStateOf<ImageBitmap?>(null) }
             var previewName by remember { mutableStateOf<String?>(null) }
             var imported by remember { mutableStateOf<ProfileImport?>(null) }
