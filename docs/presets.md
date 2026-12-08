@@ -15,10 +15,11 @@ These are original looks inspired by broad photographic editing styles:
 | Mono | Neutral-contrast black and white |
 | Hard Mono | Deeper, more contrasty black and white; Kodak Tri-X 400 reference |
 
-Both tabs display a horizontal tray of illustrated cartridges with curved paper
-labels, thin metal rims, and shaped film leaders. A selected roll has a distinct
-outline and accessible selection state. Where a look references a film stock, the
-stock appears as its subtitle. Search accepts both names.
+Both tabs display the selected look on a small display panel, above the
+searchable tray. Stock references use cropped [credited cartridge photos](film-artwork.md);
+the app's other looks use original tonal swatches. A selected tile has a
+distinct outline and accessible selection state. The film stock sits under the
+look name. Search accepts both names.
 These approximate editing styles are not measured film simulations, official film
 profiles, or reproductions of another app’s presets.
 

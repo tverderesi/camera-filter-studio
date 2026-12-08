@@ -60,6 +60,26 @@ internal fun PresetPicker(
 ) {
     Text(stringResource(Res.string.preset_title), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(Res.string.preset_hint), style = MaterialTheme.typography.bodySmall)
+    selected?.let { active ->
+        // Keep the selected look visible even when the search hides it from the tray.
+        val tones = MaterialTheme.colorScheme
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(tones.surfaceContainerHigh)
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilmArtwork(active, Modifier.size(width = 90.dp, height = 106.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(presetName(active)), color = tones.onSurface, style = MaterialTheme.typography.titleLarge)
+                active.filmReference?.let { stock ->
+                    Text(stock, color = tones.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
@@ -68,18 +88,7 @@ internal fun PresetPicker(
         enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
     )
-    val looks = FilterPreset.entries.map { preset ->
-        val name = when (preset) {
-            FilterPreset.ORIGINAL -> Res.string.preset_original
-            FilterPreset.BRIGHT_EDITORIAL -> Res.string.preset_bright_editorial
-            FilterPreset.WARM_FILM -> Res.string.preset_warm_film
-            FilterPreset.COOL_FADE -> Res.string.preset_cool_fade
-            FilterPreset.VIVID_COLOR -> Res.string.preset_vivid_color
-            FilterPreset.MONO -> Res.string.preset_mono
-            FilterPreset.HARD_MONO -> Res.string.preset_hard_mono
-        }
-        preset to stringResource(name)
-    }
+    val looks = FilterPreset.entries.map { preset -> preset to stringResource(presetName(preset)) }
     val matches = looks.filter { (preset, name) -> matchesFilmPreset(query, name, preset.filmReference) }
     if (matches.isEmpty()) {
         Text(stringResource(Res.string.preset_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -107,7 +116,7 @@ internal fun PresetPicker(
                         .padding(horizontal = 6.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    FilmCanister(preset, Modifier.size(width = 70.dp, height = 72.dp))
+                    FilmArtwork(preset, Modifier.size(width = 76.dp, height = 66.dp))
                     Text(
                         name,
                         modifier = Modifier.heightIn(min = 32.dp),
@@ -131,4 +140,15 @@ internal fun PresetPicker(
         }
     }
     if (canUndo) TextButton(onClick = onUndo, enabled = enabled) { Text(stringResource(Res.string.preset_undo)) }
+}
+
+
+private fun presetName(preset: FilterPreset) = when (preset) {
+    FilterPreset.ORIGINAL -> Res.string.preset_original
+    FilterPreset.BRIGHT_EDITORIAL -> Res.string.preset_bright_editorial
+    FilterPreset.WARM_FILM -> Res.string.preset_warm_film
+    FilterPreset.COOL_FADE -> Res.string.preset_cool_fade
+    FilterPreset.VIVID_COLOR -> Res.string.preset_vivid_color
+    FilterPreset.MONO -> Res.string.preset_mono
+    FilterPreset.HARD_MONO -> Res.string.preset_hard_mono
 }
