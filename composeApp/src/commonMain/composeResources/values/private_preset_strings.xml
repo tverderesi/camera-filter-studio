@@ -4,4 +4,6 @@
     <string name="private_preset_loaded">Loaded %1$d private presets.</string>
     <string name="private_preset_error">Could not open or save that .cfpack. Existing presets were kept.</string>
     <string name="private_preset_no_match">No private presets match.</string>
+    <string name="private_preset_expanded">Expanded</string>
+    <string name="private_preset_collapsed">Collapsed</string>
 </resources>

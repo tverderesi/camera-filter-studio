@@ -4,9 +4,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.thomas.camerafilter.resources.*
@@ -45,30 +48,47 @@ internal fun PrivatePresetControls(
     if (library.presets.isEmpty() || !showLooks) return
     Text(stringResource(Res.string.private_preset_title), style = MaterialTheme.typography.titleSmall)
     selected?.let { Text(it.name, style = MaterialTheme.typography.titleMedium) }
-    val matches = remember(library.presets, query) {
-        library.presets.filter { preset ->
-            matchesFilmPreset(query.filterNot { it == '+' || it == '-' }, preset.name, preset.collection) &&
-                query.filter { it == '+' || it == '-' }.let { it.isEmpty() || preset.name.contains(it) }
+    val groups = remember(library.presets, query) { groupPrivatePresets(library.presets, query) }
+    if (groups.isEmpty()) Text(stringResource(Res.string.private_preset_no_match))
+    for (group in groups) key(group.collection) {
+        var override by remember(query.trim()) { mutableStateOf<Boolean?>(null) }
+        val expanded = override ?: group.defaultOpen(query, selected)
+        val stateLabel = stringResource(
+            if (expanded) Res.string.private_preset_expanded else Res.string.private_preset_collapsed,
+        )
+        Surface(
+            onClick = { override = !expanded },
+            modifier = Modifier.fillMaxWidth().semantics { stateDescription = stateLabel },
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            Row(
+                Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(group.collection, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Text(group.presets.size.toString(), style = MaterialTheme.typography.labelMedium)
+                Text(if (expanded) "▴" else "▾", Modifier.clearAndSetSemantics {})
+            }
         }
-    }
-    if (matches.isEmpty()) {
-        Text(stringResource(Res.string.private_preset_no_match))
-    } else {
-        LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(matches) { preset ->
-                FilterChip(
-                    selected = preset == selected,
-                    onClick = { select(preset) },
-                    enabled = enabled,
-                    label = {
-                        Column(Modifier.width(136.dp).padding(vertical = 8.dp)) {
-                            FilmArtwork(FilterPreset.ORIGINAL, Modifier.size(60.dp))
-                            Text(preset.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(preset.collection, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.labelSmall)
-                        }
-                    },
-                )
+        if (expanded) {
+            LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(group.presets) { preset ->
+                    FilterChip(
+                        selected = preset == selected,
+                        onClick = { select(preset) },
+                        enabled = enabled,
+                        label = {
+                            Column(Modifier.width(136.dp).padding(vertical = 8.dp)) {
+                                FilmArtwork(FilterPreset.ORIGINAL, Modifier.size(60.dp))
+                                Text(preset.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(preset.collection, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.labelSmall)
+                            }
+                        },
+                    )
+                }
             }
         }
     }

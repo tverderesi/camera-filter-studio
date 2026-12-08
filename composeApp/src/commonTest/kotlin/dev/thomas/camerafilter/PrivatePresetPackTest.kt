@@ -38,4 +38,19 @@ class PrivatePresetPackTest {
         assertContentEquals(original, source.argb)
         assertEquals(PhotoFilm.build(first.recipe).applyTo(original[0]), edited.argb[0])
     }
+    @Test fun collectionAccordionsKeepVariantsTogetherAndOpenMatches() {
+        val neutral = first.copy(name = "Dusk")
+        val canon = first.copy(name = "Blue hour ++", collection = "Night-Tungsten Canon")
+        val stock = listOf(first, other, neutral, canon)
+        val groups = groupPrivatePresets(stock, "")
+        assertEquals(listOf("Night", "Night-Tungsten Canon"), groups.map { it.collection })
+        assertEquals(listOf(first, other, neutral), groups.first().presets)
+        assertFalse(groups.first().defaultOpen("", null))
+        assertTrue(groups.first().defaultOpen("", other))
+        assertEquals(listOf(first), groupPrivatePresets(stock, "Dusk ++").single().presets)
+        val match = groupPrivatePresets(stock, "night-tungsten").single()
+        assertEquals(listOf(canon), match.presets)
+        assertTrue(match.defaultOpen("night-tungsten", null))
+        assertTrue(groupPrivatePresets(stock, "Dusk +").isEmpty())
+    }
 }

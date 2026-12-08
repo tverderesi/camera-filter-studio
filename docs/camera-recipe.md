@@ -66,7 +66,9 @@ fields stay in the base recipe.
 
 On either **Editor** or **Photo**, tap **Import preset pack** and choose a
 `.cfpack`. The same private collection is searchable in both tabs, with the
-film collection shown below each imported preset name. Open a photo before
+film collection shown below each imported preset name. Collection accordions
+keep related looks together, and search opens only matching collections.
+Search for `++` or `--` to show a specific variant. Open a photo before
 applying a preset in **Photo**. In **Editor**, select the target camera before
 applying the look, then use the normal profile export. Importing the same pack
 twice does not duplicate its entries; different variants stay separate.

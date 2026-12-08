@@ -4,4 +4,6 @@
     <string name="private_preset_loaded">Se cargaron %1$d ajustes privados.</string>
     <string name="private_preset_error">No se pudo abrir o guardar el archivo .cfpack. Se conservaron los ajustes existentes.</string>
     <string name="private_preset_no_match">No hay ajustes privados que coincidan.</string>
+    <string name="private_preset_expanded">Expandido</string>
+    <string name="private_preset_collapsed">Contraído</string>
 </resources>
