@@ -16,10 +16,14 @@ These are original looks inspired by broad photographic editing styles:
 | Hard Mono | Deeper, more contrasty black and white; Kodak Tri-X 400 reference |
 
 Both tabs display the selected look on a small display panel, above the
-searchable tray. Stock references use cropped [credited cartridge photos](film-artwork.md);
-the app's other looks use original tonal swatches. A selected tile has a
-distinct outline and accessible selection state. The film stock sits under the
-look name. Search accepts both names.
+searchable tray. Each tile shows an original 2D cartridge drawing. The artwork
+uses a bold outline, solid color fills, and a flat shadow. It has no printed text or branding. The stock name sits below the look name and
+is included in search. A selected tile has a distinct outline and accessible
+selection state.
+
+The drawings can be regenerated with `python3 tools/render-film-drawings.py`
+and Inkscape. Neither the supplied design reference nor product photography
+is included in the app.
 These approximate editing styles are not measured film simulations, official film
 profiles, or reproductions of another app’s presets.
 
