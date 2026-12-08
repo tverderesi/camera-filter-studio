@@ -55,18 +55,24 @@ internal enum class FilterPreset(val filmReference: String? = null) {
 internal data class PresetEditState(
     val parameters: FilterParameters,
     val beforePreset: FilterParameters? = null,
+    val privatePreset: PrivatePreset? = null,
+    val beforePrivatePreset: PrivatePreset? = null,
 ) {
     fun select(camera: CameraModel, preset: FilterPreset): PresetEditState {
         val next = preset.parameters(camera)
-        return if (next == parameters) this else PresetEditState(next, parameters)
+        return if (next == parameters && privatePreset == null) this else PresetEditState(next, parameters, beforePrivatePreset = privatePreset)
     }
 
-    fun undo() = beforePreset?.let { PresetEditState(it) } ?: this
+    fun select(camera: CameraModel, preset: PrivatePreset) =
+        if (preset == privatePreset) this
+        else PresetEditState(preset.recipe.compile(camera).parameters, parameters, preset, privatePreset)
+
+    fun undo() = beforePreset?.let { PresetEditState(it, privatePreset = beforePrivatePreset) } ?: this
 
     // A manual edit starts a new custom look; Undo preset cannot discard those later edits.
     fun adjust(next: FilterParameters) = if (next == parameters) this else PresetEditState(next)
 
-    fun selected(camera: CameraModel) = FilterPreset.entries.firstOrNull { it.parameters(camera) == parameters }
+    fun selected(camera: CameraModel) = if (privatePreset != null) null else FilterPreset.entries.firstOrNull { it.parameters(camera) == parameters }
 }
 
 internal enum class EditorTab { EDITOR, PHOTO }
