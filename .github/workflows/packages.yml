@@ -52,6 +52,7 @@ jobs:
           runner="composeApp/build/compose/binaries/main/app/Camera Filter Studio.app/Contents/MacOS/Camera Filter Studio"
           test -x "$runner"
           "$runner" --verify-profile-engine
+          CAMERA_RECIPE_COMPILER="$runner" python3 -B -m unittest discover -s tools -v
       - name: Run packaged launcher on Windows
         if: runner.os == 'Windows'
         shell: pwsh

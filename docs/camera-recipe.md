@@ -80,3 +80,27 @@ by a line containing only `---`. Unknown versions and invalid entries reject
 the entire import. Packs are stored privately on the device (not in Android
 automatic app backup), never included in the installer, and use only the
 camera-compatible approximation for the editor preview and exported photo.
+
+## Convert a private folder of Lightroom presets
+
+The offline helper accepts a directory of exported `.lrtemplate` text
+presets. It writes a new directory with one editable recipe per supported
+look and a manifest pairing the original relative path with that output.
+Distinct source files such as `Example++` and `Example--` remain distinct;
+the importer never guesses what the suffix means.
+
+```sh
+python3 tools/import-lightroom-recipes.py ./my-presets ./converted-presets \
+  --compiler '/path/to/Camera Filter Studio'
+```
+
+Without `--compiler`, this only stages recipes. With the installed desktop
+launcher, any native-compatible adjustments go through Studio’s existing
+exporter for both formats. These are approximations, not Lightroom renders:
+mapped global exposure, contrast and saturation can affect the exports;
+selected curves, HSL, split toning and grain only stay in the editable recipe.
+The manifest lists unhandled keys, unsupported files and failures. If the only
+supported edits would be neutral in native files, no misleading neutral
+camera profiles are generated. External profiles, .cube LUTs, and other
+formats are not imported. Original files are not modified, and neither presets
+nor converted files are bundled in the app or uploaded by this tool.
