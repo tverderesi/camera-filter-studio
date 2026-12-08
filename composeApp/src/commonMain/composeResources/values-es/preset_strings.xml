@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="editor_tab_editor">Editor</string>
+    <string name="preset_bright_editorial">Editorial luminoso</string>
     <string name="preset_cool_fade">Frío suave</string>
-    <string name="preset_hint">Toca un estilo para ver la vista previa. Puedes seguir ajustando todos los controles de abajo.</string>
+    <string name="preset_film_reference">Película de referencia: %1$s</string>
+    <string name="preset_hard_mono">Monocromo intenso</string>
+    <string name="preset_hint">Elige un rollo para ver su estilo. Ajústalo en el Editor.</string>
     <string name="preset_mono">Monocromo</string>
     <string name="preset_original">Original</string>
     <string name="preset_title">Preajustes</string>
     <string name="preset_undo">Deshacer preajuste</string>
+    <string name="preset_vivid_color">Color intenso</string>
     <string name="preset_warm_film">Película cálida</string>
 </resources>

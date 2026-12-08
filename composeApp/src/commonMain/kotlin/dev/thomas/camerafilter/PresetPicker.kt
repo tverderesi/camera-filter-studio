@@ -1,25 +1,49 @@
 package dev.thomas.camerafilter
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.thomas.camerafilter.resources.Res
+import dev.thomas.camerafilter.resources.preset_bright_editorial
 import dev.thomas.camerafilter.resources.preset_cool_fade
+import dev.thomas.camerafilter.resources.preset_film_reference
+import dev.thomas.camerafilter.resources.preset_hard_mono
 import dev.thomas.camerafilter.resources.preset_hint
 import dev.thomas.camerafilter.resources.preset_mono
 import dev.thomas.camerafilter.resources.preset_original
 import dev.thomas.camerafilter.resources.preset_title
 import dev.thomas.camerafilter.resources.preset_undo
+import dev.thomas.camerafilter.resources.preset_vivid_color
 import dev.thomas.camerafilter.resources.preset_warm_film
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PresetPicker(
     selected: FilterPreset?,
@@ -29,20 +53,54 @@ internal fun PresetPicker(
 ) {
     Text(stringResource(Res.string.preset_title), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(Res.string.preset_hint), style = MaterialTheme.typography.bodySmall)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         FilterPreset.entries.forEach { preset ->
             val name = when (preset) {
                 FilterPreset.ORIGINAL -> Res.string.preset_original
+                FilterPreset.BRIGHT_EDITORIAL -> Res.string.preset_bright_editorial
                 FilterPreset.WARM_FILM -> Res.string.preset_warm_film
                 FilterPreset.COOL_FADE -> Res.string.preset_cool_fade
+                FilterPreset.VIVID_COLOR -> Res.string.preset_vivid_color
                 FilterPreset.MONO -> Res.string.preset_mono
+                FilterPreset.HARD_MONO -> Res.string.preset_hard_mono
             }
-            FilterChip(
-                selected = selected == preset,
-                onClick = { onSelect(preset) },
-                label = { Text(stringResource(name)) },
-            )
+            val active = selected == preset
+            val shape = RoundedCornerShape(14.dp)
+            var focused by remember { mutableStateOf(false) }
+            val c = MaterialTheme.colorScheme
+            Column(
+                modifier = Modifier.width(104.dp).clip(shape)
+                    .background(if (active) c.secondaryContainer else c.surfaceContainer)
+                    .border(
+                        if (active || focused) 2.dp else 1.dp,
+                        if (active || focused) c.primary else c.outlineVariant,
+                        shape,
+                    )
+                    .onFocusChanged { focused = it.isFocused }
+                    .selectable(selected = active, role = Role.RadioButton, onClick = { onSelect(preset) })
+                    .padding(horizontal = 6.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                FilmCanister(preset, active, Modifier.size(width = 64.dp, height = 70.dp))
+                Text(
+                    stringResource(name),
+                    modifier = Modifier.heightIn(min = 36.dp),
+                    color = if (active) c.onSecondaryContainer else c.onSurface,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
         }
-        if (canUndo) TextButton(onClick = onUndo) { Text(stringResource(Res.string.preset_undo)) }
+    }
+    if (canUndo) TextButton(onClick = onUndo) { Text(stringResource(Res.string.preset_undo)) }
+    selected?.filmReference?.let { stock ->
+        Text(
+            stringResource(Res.string.preset_film_reference, stock),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }

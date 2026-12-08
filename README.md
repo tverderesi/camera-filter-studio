@@ -34,14 +34,35 @@ The desktop packages bundle Java and the app works offline once installed. These
 macOS packages are not notarized, Windows installers are not Authenticode-signed, and the APK is
 debug-signed, not intended for a store release.
 
-### Cut a release
+### Preview releases
 
-After merging and testing on `main`, push a **new** version tag, such as `v0.1.0-preview.2` for a
-prerelease or `v0.1.0` for a regular release. Use `vMAJOR.MINOR.PATCH`, optionally with a SemVer
-prerelease suffix. The tag must point to a commit on `main` that contains the release workflow.
-The workflow builds and tests every platform, verifies the four installers, and adds `SHA256SUMS.txt`
-before publishing the draft. Existing releases and drafts are not overwritten. If an upload fails after a
-draft was created, review that draft before publishing or removing it; rerunning will not overwrite it.
+A push to `main` always checks the four installers. If the squashed commit history since the
+latest reachable version tag has a Conventional Commit that warrants a release, the
+[semantic-release commit analyzer](https://github.com/semantic-release/commit-analyzer)
+plans a new preview. Use `fix:` (patch), `feat:` (minor) or a breaking-change marker
+(major) in the PR title or resulting commit. Docs, tests and chores alone do not release.
+For example, a fix after `v0.1.0-preview.1` makes `v0.1.1-preview.1`. Pull requests
+and manual workflow runs plan only, without creating releases or tags.
+
+Only the release job can write. It checks the current `main` SHA and the exact four
+installers and checksums from its own run, creates the version tag at that tested SHA,
+then stages the files and verifies the draft before publishing. All of these builds stay
+marked **prerelease** and cannot replace a stable download as GitHub's latest release.
+No package-registry publishing or extra token is required.
+
+You can still push a new `vMAJOR.MINOR.PATCH` version tag (optionally with a SemVer prerelease
+suffix) for a commit on `main` containing this workflow. A manual tag uses identical installer
+checks and prerelease labeling. No workflow overwrites an existing release or draft.
+After a failed upload, inspect the existing tag and any draft rather than moving a tag or
+overwriting assets.
+
+To see what would release locally (Node 24, no GitHub credentials):
+
+```sh
+npm --prefix .github/release-tools ci --ignore-scripts --no-audit --no-fund
+npm --prefix .github/release-tools test
+node .github/release-tools/plan.ts . HEAD
+```
 
 ### Build locally
 
@@ -68,8 +89,8 @@ JavaScript, run `node reference/generate-goldens.js` then `git diff --exit-code 
 
 ## Use
 
-Choose the camera and tap a look in **Presets**: Original, Warm Film, Cool Fade, or Mono. Each look updates
-the preview and the same seven controls used for export. **Undo preset** restores the previous settings
+Choose the camera and tap a film canister in the **Presets** tab: Original, Bright Editorial, Warm Film, Cool Fade,
+Vivid Color, Mono, or Hard Mono. Each look updates the shared preview and the same seven controls used for export in **Editor**. **Undo preset** restores the previous settings
 until you make a manual adjustment, switch cameras, reset, or import another profile. You can inspect the
 generated CCM/LUT under **Advanced** before exporting. On Android, the system document picker chooses the
 destination. On desktop, use the file-save dialog.
@@ -95,3 +116,5 @@ See [docs/profile-format.md](docs/profile-format.md) for the observed representa
 - `composeApp/src/desktopMain`: macOS/Windows JVM dialogs and entry point
 - `composeApp/src/commonTest`: engine/parser tests
 - `reference`: untouched compatibility implementation and archived site
+
+See the [product roadmap](docs/roadmap.md) for the standalone photo editor and upcoming features.
