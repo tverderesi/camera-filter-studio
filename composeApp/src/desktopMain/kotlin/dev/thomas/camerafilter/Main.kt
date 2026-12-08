@@ -24,6 +24,9 @@ private fun chooseFile(title: String, mode: Int, filename: String? = null): File
 }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "--compile-camera-recipe") {
+        kotlin.system.exitProcess(runCameraRecipeCommand(args.drop(1)))
+    }
     if (args.contentEquals(arrayOf("--verify-profile-engine"))) {
         check(ProfileEngine.generate(CameraModel.D53, FilterParameters.PRO_DEFAULT).contents.startsWith("0, 1.00"))
         check(ProfileEngine.generate(CameraModel.D72, FilterParameters.AIR_DEFAULT).contents.startsWith("128, 128"))
