@@ -16,9 +16,11 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +39,8 @@ import dev.thomas.camerafilter.resources.preset_film_reference
 import dev.thomas.camerafilter.resources.preset_hard_mono
 import dev.thomas.camerafilter.resources.preset_hint
 import dev.thomas.camerafilter.resources.preset_mono
+import dev.thomas.camerafilter.resources.preset_no_results
+import dev.thomas.camerafilter.resources.preset_search
 import dev.thomas.camerafilter.resources.preset_original
 import dev.thomas.camerafilter.resources.preset_title
 import dev.thomas.camerafilter.resources.preset_undo
@@ -46,6 +50,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun PresetPicker(
+    query: String,
+    onQueryChange: (String) -> Unit,
     selected: FilterPreset?,
     canUndo: Boolean,
     onSelect: (FilterPreset) -> Unit,
@@ -53,45 +59,61 @@ internal fun PresetPicker(
 ) {
     Text(stringResource(Res.string.preset_title), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(Res.string.preset_hint), style = MaterialTheme.typography.bodySmall)
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        label = { Text(stringResource(Res.string.preset_search)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    val looks = FilterPreset.entries.map { preset ->
+        val name = when (preset) {
+            FilterPreset.ORIGINAL -> Res.string.preset_original
+            FilterPreset.BRIGHT_EDITORIAL -> Res.string.preset_bright_editorial
+            FilterPreset.WARM_FILM -> Res.string.preset_warm_film
+            FilterPreset.COOL_FADE -> Res.string.preset_cool_fade
+            FilterPreset.VIVID_COLOR -> Res.string.preset_vivid_color
+            FilterPreset.MONO -> Res.string.preset_mono
+            FilterPreset.HARD_MONO -> Res.string.preset_hard_mono
+        }
+        preset to stringResource(name)
+    }
+    val matches = looks.filter { (preset, name) -> matchesFilmPreset(query, name, preset.filmReference) }
+    if (matches.isEmpty()) {
+        Text(stringResource(Res.string.preset_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup().padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        FilterPreset.entries.forEach { preset ->
-            val name = when (preset) {
-                FilterPreset.ORIGINAL -> Res.string.preset_original
-                FilterPreset.BRIGHT_EDITORIAL -> Res.string.preset_bright_editorial
-                FilterPreset.WARM_FILM -> Res.string.preset_warm_film
-                FilterPreset.COOL_FADE -> Res.string.preset_cool_fade
-                FilterPreset.VIVID_COLOR -> Res.string.preset_vivid_color
-                FilterPreset.MONO -> Res.string.preset_mono
-                FilterPreset.HARD_MONO -> Res.string.preset_hard_mono
-            }
-            val active = selected == preset
-            val shape = RoundedCornerShape(14.dp)
-            var focused by remember { mutableStateOf(false) }
-            val c = MaterialTheme.colorScheme
-            Column(
-                modifier = Modifier.width(104.dp).clip(shape)
-                    .background(if (active) c.secondaryContainer else c.surfaceContainer)
-                    .border(
-                        if (active || focused) 2.dp else 1.dp,
-                        if (active || focused) c.primary else c.outlineVariant,
-                        shape,
+        matches.forEach { (preset, name) ->
+            key(preset) {
+                val active = selected == preset
+                val shape = RoundedCornerShape(14.dp)
+                var focused by remember { mutableStateOf(false) }
+                val c = MaterialTheme.colorScheme
+                Column(
+                    modifier = Modifier.width(104.dp).clip(shape)
+                        .background(if (active) c.secondaryContainer else c.surfaceContainer)
+                        .border(
+                            if (active || focused) 2.dp else 1.dp,
+                            if (active || focused) c.primary else c.outlineVariant,
+                            shape,
+                        )
+                        .onFocusChanged { focused = it.isFocused }
+                        .selectable(selected = active, role = Role.RadioButton, onClick = { onSelect(preset) })
+                        .padding(horizontal = 6.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    FilmCanister(preset, active, Modifier.size(width = 64.dp, height = 70.dp))
+                    Text(
+                        name,
+                        modifier = Modifier.heightIn(min = 36.dp),
+                        color = if (active) c.onSecondaryContainer else c.onSurface,
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelMedium,
                     )
-                    .onFocusChanged { focused = it.isFocused }
-                    .selectable(selected = active, role = Role.RadioButton, onClick = { onSelect(preset) })
-                    .padding(horizontal = 6.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                FilmCanister(preset, active, Modifier.size(width = 64.dp, height = 70.dp))
-                Text(
-                    stringResource(name),
-                    modifier = Modifier.heightIn(min = 36.dp),
-                    color = if (active) c.onSecondaryContainer else c.onSurface,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelMedium,
-                )
+                }
             }
         }
     }

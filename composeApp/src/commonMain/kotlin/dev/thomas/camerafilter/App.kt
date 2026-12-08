@@ -33,6 +33,7 @@ fun CameraFilterStudio(
     val (camera, tab, edit) = editor
     val editorScroll = rememberScrollState()
     val presetsScroll = rememberScrollState()
+    var presetQuery by remember { mutableStateOf("") }
     val p = edit.parameters
     var advanced by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -90,6 +91,8 @@ fun CameraFilterStudio(
                 HorizontalDivider()
                 if (tab == EditorTab.PRESETS) {
                     PresetPicker(
+                        query = presetQuery,
+                        onQueryChange = { presetQuery = it },
                         selected = edit.selected(camera),
                         canUndo = edit.beforePreset != null,
                         onSelect = { preset ->

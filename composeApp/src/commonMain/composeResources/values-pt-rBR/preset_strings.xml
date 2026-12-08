@@ -12,4 +12,6 @@
     <string name="preset_undo">Desfazer predefinição</string>
     <string name="preset_vivid_color">Cor vibrante</string>
     <string name="preset_warm_film">Filme quente</string>
+    <string name="preset_search">Buscar efeitos ou filmes</string>
+    <string name="preset_no_results">Nenhuma predefinição encontrada.</string>
 </resources>

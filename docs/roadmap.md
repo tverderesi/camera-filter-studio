@@ -12,6 +12,4 @@ uploads your images.
 | Better photo workflow | Select crop region, straighten, non-destructive edit history, save reusable photo looks, and choose PNG or JPEG with an explicit quality setting. Consider applying a camera look to a photo as a deliberate action. | Preview remains responsive on large photos; orientation, transparency, cancellation, and failure are tested. Size limits and export metadata behavior are visible. |
 | Distribution | Keep the Android, Windows, and macOS previews downloadable; offer a new version only after all artifacts are built and verified. | Published assets match the checked commit and hashes, and are clearly labeled for signing status. |
 
-The film-tray categories take inspiration from [VSCO Standard looks](https://support.vsco.co/en/articles/12698471-preset-guide).
-This app uses its own parameters and artwork. It does not include VSCO assets,
-LUTs, or preset files.
+Film references describe the intended mood, not calibrated stock or scanner simulations.
