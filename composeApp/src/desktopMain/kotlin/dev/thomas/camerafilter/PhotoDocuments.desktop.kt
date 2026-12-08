@@ -1,7 +1,6 @@
 package dev.thomas.camerafilter
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import dev.thomas.camerafilter.resources.Res
@@ -43,6 +42,8 @@ internal actual fun rememberPhotoActions(state: PhotoEditorState): PhotoActions 
     val scope = rememberCoroutineScope()
     val openTitle = stringResource(Res.string.photo_open)
     val saveTitle = stringResource(Res.string.photo_save)
+    var openedName by remember { mutableStateOf<String?>(null) }
+    var openedFormat by remember { mutableStateOf<PhotoFileFormat?>(null) }
     return PhotoActions(open = {
         if (!state.busy) {
             state.notice = null
@@ -50,7 +51,12 @@ internal actual fun rememberPhotoActions(state: PhotoEditorState): PhotoActions 
             scope.launch {
                 try {
                     val file = choosePhotoDocument(openTitle, FileDialog.LOAD)
-                    if (file != null) state.open(withContext(Dispatchers.IO) { readDesktopPhoto(file) })
+                    if (file != null) {
+                        val decoded = withContext(Dispatchers.IO) { readDesktopPhoto(file) }
+                        openedName = file.name
+                        openedFormat = decoded.format
+                        state.open(decoded.pixels)
+                    }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
@@ -63,15 +69,18 @@ internal actual fun rememberPhotoActions(state: PhotoEditorState): PhotoActions 
     }, save = {
         val source = state.source
         val edits = state.edits
-        if (source != null && !state.busy) {
+        val format = openedFormat
+        if (source != null && !state.busy && format == null) {
+            state.notice = PhotoNotice.SAVE_FORMAT_UNSUPPORTED
+        } else if (source != null && !state.busy && format != null) {
             state.notice = null
             state.busy = true
             scope.launch {
                 try {
-                    val file = choosePhotoDocument(saveTitle, FileDialog.SAVE, "camera-photo-edited.png")
+                    val file = choosePhotoDocument(saveTitle, FileDialog.SAVE, format.editedFilename(openedName))
                     if (file != null) {
-                        val png = if (file.extension.equals("png", ignoreCase = true)) file else File(file.parentFile, file.name + ".png")
-                        withContext(Dispatchers.IO) { writeDesktopPhotoCopy(png, source, edits) }
+                        val copy = if (file.extension.isBlank()) File(file.parentFile, file.name + "." + format.extension) else file
+                        withContext(Dispatchers.IO) { writeDesktopPhotoCopy(copy, source, edits, format) }
                         state.notice = PhotoNotice.SAVED
                     }
                 } catch (cancelled: CancellationException) {
