@@ -1,7 +1,6 @@
 package dev.thomas.camerafilter
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -9,7 +8,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import dev.thomas.camerafilter.resources.Res
 import dev.thomas.camerafilter.resources.editor_tab_editor
@@ -34,6 +32,7 @@ fun CameraFilterStudio(
     val editorScroll = rememberScrollState()
     val photoScroll = rememberScrollState()
     val photoEditor = rememberPhotoEditor()
+    val privatePresets = rememberPrivatePresetLibrary()
     var profilePresetQuery by remember { mutableStateOf("") }
     var photoPresetQuery by remember { mutableStateOf("") }
     var shakeEnabled by remember { mutableStateOf(false) }
@@ -80,10 +79,14 @@ fun CameraFilterStudio(
                 EditorTab.EDITOR -> editorScroll
                 EditorTab.PHOTO -> photoScroll
             }
-            Column(Modifier.padding(padding).verticalScroll(scroll).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(
+                Modifier.padding(padding).fillMaxWidth().verticalScroll(scroll).padding(vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
                 if (tab == EditorTab.PHOTO) {
                     PhotoEditorTab(
                         editor = photoEditor,
+                        privatePresets = privatePresets,
                         presetQuery = photoPresetQuery,
                         onPresetQueryChange = { photoPresetQuery = it },
                         shakeEnabled = shakeEnabled,
@@ -91,61 +94,78 @@ fun CameraFilterStudio(
                     )
                     return@Column
                 }
-                Text("Camera", style = MaterialTheme.typography.titleMedium)
-                var menu by remember { mutableStateOf(false) }
-                Box {
-                    OutlinedButton(onClick = { menu = true }) { Text("${camera.displayName} — .${camera.format.extension}") }
-                    DropdownMenu(menu, { menu = false }) { CameraModel.entries.forEach { model -> DropdownMenuItem({ Text("${model.displayName} — .${model.format.extension}") }, { editor = editor.chooseCamera(model); menu = false }) } }
+                PreviewControls {
+                    Text("Camera", style = MaterialTheme.typography.titleMedium)
+                    var menu by remember { mutableStateOf(false) }
+                    Box {
+                        OutlinedButton(onClick = { menu = true }) { Text("${camera.displayName} — .${camera.format.extension}") }
+                        DropdownMenu(menu, { menu = false }) { CameraModel.entries.forEach { model -> DropdownMenuItem({ Text("${model.displayName} — .${model.format.extension}") }, { editor = editor.chooseCamera(model); menu = false }) } }
+                    }
+                    HorizontalDivider()
+                    Text("Preview", style = MaterialTheme.typography.titleMedium)
                 }
-                HorizontalDivider()
-                Text("Preview", style = MaterialTheme.typography.titleMedium)
-                if (previewImage != null) Image(previewImage, previewName ?: "Camera photo", Modifier.fillMaxWidth().heightIn(max = 260.dp), contentScale = ContentScale.Fit, colorFilter = if (showAfter) generated.previewFilter(p) else null)
-                else Text("Choose a camera photo for an approximate preview.", style = MaterialTheme.typography.bodySmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    onChoosePreview?.let { OutlinedButton(it) { Text("Preview photo") } }
-                    if (previewImage != null) FilterChip(showAfter, { showAfter = !showAfter }, { Text(if (showAfter) "After" else "Before") })
-                    onImportPhotos?.let { OutlinedButton(it) { Text("Import from camera") } }
+                if (previewImage != null) {
+                    FullWidthPhotoPreview(
+                        image = previewImage,
+                        description = previewName ?: "Camera photo",
+                        colorFilter = if (showAfter) generated.previewFilter(p) else null,
+                    )
                 }
-                Text("Approximation only: the camera's sensor ISP and exact LUT pipeline are undocumented.", style = MaterialTheme.typography.bodySmall)
-                HorizontalDivider()
-                PresetPicker(
-                    query = profilePresetQuery,
-                    onQueryChange = { profilePresetQuery = it },
-                    selected = edit.selected(camera),
-                    canUndo = edit.beforePreset != null,
-                    shakeEnabled = shakeEnabled,
-                    onShakeEnabledChange = { shakeEnabled = it },
-                    onSelect = { preset ->
+                PreviewControls {
+                    if (previewImage == null) {
+                        Text("Choose a camera photo for an approximate preview.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        onChoosePreview?.let { OutlinedButton(it) { Text("Preview photo") } }
+                        if (previewImage != null) FilterChip(showAfter, { showAfter = !showAfter }, { Text(if (showAfter) "After" else "Before") })
+                        onImportPhotos?.let { OutlinedButton(it) { Text("Import from camera") } }
+                    }
+                    Text("Approximation only: the camera's sensor ISP and exact LUT pipeline are undocumented.", style = MaterialTheme.typography.bodySmall)
+                    HorizontalDivider()
+                    PresetPicker(
+                        query = profilePresetQuery,
+                        onQueryChange = { profilePresetQuery = it },
+                        selected = edit.selected(camera),
+                        canUndo = edit.beforePreset != null,
+                        shakeEnabled = shakeEnabled,
+                        onShakeEnabledChange = { shakeEnabled = it },
+                        onSelect = { preset ->
+                            editor = editor.copy(edit = editor.edit.select(editor.camera, preset))
+                            showAfter = true
+                        },
+                        onUndo = { editor = editor.copy(edit = editor.edit.undo()) },
+                    )
+                    HorizontalDivider()
+                    PrivatePresetControls(privatePresets, profilePresetQuery, edit.privatePreset, enabled = true) { preset ->
                         editor = editor.copy(edit = editor.edit.select(editor.camera, preset))
                         showAfter = true
-                    },
-                    onUndo = { editor = editor.copy(edit = editor.edit.undo()) },
-                )
-                HorizontalDivider()
-                Text("Filter", style = MaterialTheme.typography.titleMedium)
-                ParamSlider("Brightness", p.brightness.toDouble(), ranges.getValue("brightness")) { value -> adjust { it.copy(brightness = value.roundToInt()) } }
-                ParamSlider("Contrast", p.contrast, ranges.getValue("contrast")) { value -> adjust { it.copy(contrast = value) } }
-                ParamSlider("Saturation", p.saturation, ranges.getValue("saturation")) { value -> adjust { it.copy(saturation = value) } }
-                ParamSlider("Hue", p.hue.toDouble(), ranges.getValue("hue")) { value -> adjust { it.copy(hue = value.roundToInt()) } }
-                Text("RGB Gamma", style = MaterialTheme.typography.titleMedium)
-                ParamSlider("Red", p.gammaR, ranges.getValue("gammaR")) { value -> adjust { it.copy(gammaR = value) } }
-                ParamSlider("Green", p.gammaG, ranges.getValue("gammaG")) { value -> adjust { it.copy(gammaG = value) } }
-                ParamSlider("Blue", p.gammaB, ranges.getValue("gammaB")) { value -> adjust { it.copy(gammaB = value) } }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton({ editor = editor.chooseCamera(editor.camera) }) { Text("Reset") }
-                    onImport?.let { OutlinedButton(it) { Text("Import profile") } }
-                    Button({ onExport(generated) }) { Text("Export ${generated.filename}") }
-                }
-                storageMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                TextButton({ advanced = !advanced }) { Text(if (advanced) "Advanced ▾" else "Advanced ▸") }
-                if (advanced) {
-                    Text("CCM: ${generated.matrix.chunked(3).joinToString("\n") { it.joinToString(", ") }}", style = MaterialTheme.typography.bodySmall)
-                    Text("R LUT (${generated.redLut.size}): ${generated.redLut.take(24).joinToString()} …", style = MaterialTheme.typography.bodySmall)
-                    Text("G LUT (${generated.greenLut.size}): ${generated.greenLut.take(24).joinToString()} …", style = MaterialTheme.typography.bodySmall)
-                    Text("B LUT (${generated.blueLut.size}): ${generated.blueLut.take(24).joinToString()} …", style = MaterialTheme.typography.bodySmall)
-                    Text("Generated text", style = MaterialTheme.typography.titleSmall)
-                    SelectionContainer { Text(generated.contents, style = MaterialTheme.typography.bodySmall, maxLines = 18) }
+                    }
+                    HorizontalDivider()
+                    Text("Filter", style = MaterialTheme.typography.titleMedium)
+                    ParamSlider("Brightness", p.brightness.toDouble(), ranges.getValue("brightness")) { value -> adjust { it.copy(brightness = value.roundToInt()) } }
+                    ParamSlider("Contrast", p.contrast, ranges.getValue("contrast")) { value -> adjust { it.copy(contrast = value) } }
+                    ParamSlider("Saturation", p.saturation, ranges.getValue("saturation")) { value -> adjust { it.copy(saturation = value) } }
+                    ParamSlider("Hue", p.hue.toDouble(), ranges.getValue("hue")) { value -> adjust { it.copy(hue = value.roundToInt()) } }
+                    Text("RGB Gamma", style = MaterialTheme.typography.titleMedium)
+                    ParamSlider("Red", p.gammaR, ranges.getValue("gammaR")) { value -> adjust { it.copy(gammaR = value) } }
+                    ParamSlider("Green", p.gammaG, ranges.getValue("gammaG")) { value -> adjust { it.copy(gammaG = value) } }
+                    ParamSlider("Blue", p.gammaB, ranges.getValue("gammaB")) { value -> adjust { it.copy(gammaB = value) } }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton({ editor = editor.chooseCamera(editor.camera) }) { Text("Reset") }
+                        onImport?.let { OutlinedButton(it) { Text("Import profile") } }
+                        Button({ onExport(generated) }) { Text("Export ${generated.filename}") }
+                    }
+                    storageMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    TextButton({ advanced = !advanced }) { Text(if (advanced) "Advanced ▾" else "Advanced ▸") }
+                    if (advanced) {
+                        Text("CCM: ${generated.matrix.chunked(3).joinToString("\n") { it.joinToString(", ") }}", style = MaterialTheme.typography.bodySmall)
+                        Text("R LUT (${generated.redLut.size}): ${generated.redLut.take(24).joinToString()} …", style = MaterialTheme.typography.bodySmall)
+                        Text("G LUT (${generated.greenLut.size}): ${generated.greenLut.take(24).joinToString()} …", style = MaterialTheme.typography.bodySmall)
+                        Text("B LUT (${generated.blueLut.size}): ${generated.blueLut.take(24).joinToString()} …", style = MaterialTheme.typography.bodySmall)
+                        Text("Generated text", style = MaterialTheme.typography.titleSmall)
+                        SelectionContainer { Text(generated.contents, style = MaterialTheme.typography.bodySmall, maxLines = 18) }
+                    }
                 }
             }
         }
