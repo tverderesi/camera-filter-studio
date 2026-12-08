@@ -53,7 +53,13 @@ compose.desktop {
             modules("java.desktop", "java.logging", "java.management", "java.naming", "jdk.unsupported")
             packageName = "Camera Filter Studio"
             packageVersion = "0.1.0"
-            macOS { bundleID = "dev.thomas.camerafilterstudio"; packageVersion = "1.0.0"; packageBuildVersion = "1" }
+            macOS {
+                bundleID = "dev.thomas.camerafilterstudio"
+                packageVersion = "1.0.0"
+                packageBuildVersion = "1"
+                iconFile.set(project.file("icons/camera-filter-studio.icns"))
+            }
+            windows { iconFile.set(project.file("icons/camera-filter-studio.ico")) }
         }
     }
 }
