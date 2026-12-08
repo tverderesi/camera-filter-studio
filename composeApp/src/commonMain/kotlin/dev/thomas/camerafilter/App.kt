@@ -36,6 +36,7 @@ fun CameraFilterStudio(
     val photoEditor = rememberPhotoEditor()
     var profilePresetQuery by remember { mutableStateOf("") }
     var photoPresetQuery by remember { mutableStateOf("") }
+    var shakeEnabled by remember { mutableStateOf(false) }
     val p = edit.parameters
     var advanced by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -81,7 +82,13 @@ fun CameraFilterStudio(
             }
             Column(Modifier.padding(padding).verticalScroll(scroll).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (tab == EditorTab.PHOTO) {
-                    PhotoEditorTab(photoEditor, photoPresetQuery) { photoPresetQuery = it }
+                    PhotoEditorTab(
+                        editor = photoEditor,
+                        presetQuery = photoPresetQuery,
+                        onPresetQueryChange = { photoPresetQuery = it },
+                        shakeEnabled = shakeEnabled,
+                        onShakeEnabledChange = { shakeEnabled = it },
+                    )
                     return@Column
                 }
                 Text("Camera", style = MaterialTheme.typography.titleMedium)
@@ -106,6 +113,8 @@ fun CameraFilterStudio(
                     onQueryChange = { profilePresetQuery = it },
                     selected = edit.selected(camera),
                     canUndo = edit.beforePreset != null,
+                    shakeEnabled = shakeEnabled,
+                    onShakeEnabledChange = { shakeEnabled = it },
                     onSelect = { preset ->
                         editor = editor.copy(edit = editor.edit.select(editor.camera, preset))
                         showAfter = true

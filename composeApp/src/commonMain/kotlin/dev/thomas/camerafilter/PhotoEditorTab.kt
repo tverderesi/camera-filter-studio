@@ -62,7 +62,13 @@ internal fun rememberPhotoEditor(): PhotoEditor {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PhotoEditorTab(editor: PhotoEditor, presetQuery: String, onPresetQueryChange: (String) -> Unit) {
+internal fun PhotoEditorTab(
+    editor: PhotoEditor,
+    presetQuery: String,
+    onPresetQueryChange: (String) -> Unit,
+    shakeEnabled: Boolean,
+    onShakeEnabledChange: (Boolean) -> Unit,
+) {
     val (state, actions) = editor
     val source = state.source
     val edits = state.edits
@@ -99,6 +105,8 @@ internal fun PhotoEditorTab(editor: PhotoEditor, presetQuery: String, onPresetQu
         selected = edits.film,
         canUndo = state.previousFilm != null,
         enabled = !state.busy,
+        shakeEnabled = shakeEnabled,
+        onShakeEnabledChange = onShakeEnabledChange,
         onSelect = { if (!state.busy) state.pickFilm(it) },
         onUndo = { if (!state.busy) state.undoFilm() },
     )

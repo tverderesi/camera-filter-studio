@@ -55,6 +55,8 @@ internal fun PresetPicker(
     selected: FilterPreset?,
     canUndo: Boolean,
     enabled: Boolean = true,
+    shakeEnabled: Boolean,
+    onShakeEnabledChange: (Boolean) -> Unit,
     onSelect: (FilterPreset) -> Unit,
     onUndo: () -> Unit,
 ) {
@@ -90,6 +92,14 @@ internal fun PresetPicker(
     )
     val looks = FilterPreset.entries.map { preset -> preset to stringResource(presetName(preset)) }
     val matches = looks.filter { (preset, name) -> matchesFilmPreset(query, name, preset.filmReference) }
+    PresetMotionControls(
+        candidates = matches.map { it.first },
+        selected = selected,
+        enabled = enabled,
+        shakeEnabled = shakeEnabled,
+        onShakeEnabledChange = onShakeEnabledChange,
+        onSelect = onSelect,
+    )
     if (matches.isEmpty()) {
         Text(stringResource(Res.string.preset_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

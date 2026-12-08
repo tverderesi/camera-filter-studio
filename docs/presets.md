@@ -37,6 +37,11 @@ settings select no roll. Original is neutral for its camera family; for AIR,
 brightness and contrast have offsets that differ from PRO. Preset export
 always uses the same engine as a manually entered equivalent.
 
+**Shuffle preset** chooses a different result from the current search where
+one exists. On Android devices with an accelerometer, **Shake to shuffle**
+is an optional session setting. It listens only while the app is active and the
+shuffle controls are visible. Motion data is neither saved nor sent anywhere.
+
 ## Smoke test
 
 On Android and desktop, open a disposable colorful photo in Photo Editor. Search
