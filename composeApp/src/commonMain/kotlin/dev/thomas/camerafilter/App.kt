@@ -2,7 +2,6 @@ package dev.thomas.camerafilter
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -12,6 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import dev.thomas.camerafilter.resources.Res
+import dev.thomas.camerafilter.resources.editor_tab_editor
+import dev.thomas.camerafilter.resources.photo_tab
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -26,8 +29,15 @@ fun CameraFilterStudio(
     onChoosePreview: (() -> Unit)? = null,
     onImportPhotos: (() -> Unit)? = null,
 ) {
-    var camera by remember { mutableStateOf(CameraModel.D53) }
-    var p by remember { mutableStateOf(ProfileEngine.defaults(camera)) }
+    var editor by remember { mutableStateOf(ProfileEditorState()) }
+    val (camera, tab, edit) = editor
+    val editorScroll = rememberScrollState()
+    val photoScroll = rememberScrollState()
+    val photoEditor = rememberPhotoEditor()
+    var profilePresetQuery by remember { mutableStateOf("") }
+    var photoPresetQuery by remember { mutableStateOf("") }
+    var shakeEnabled by remember { mutableStateOf(false) }
+    val p = edit.parameters
     var advanced by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var showAfter by remember { mutableStateOf(true) }
@@ -35,28 +45,61 @@ fun CameraFilterStudio(
         if (importedProfile != null) {
             when (val result = ProfileParser.parse(importedProfile.filename, importedProfile.contents)) {
                 is ParseResult.Success -> {
-                    camera = if (result.profile.format == ProfileFormat.AIR) CameraModel.D72 else CameraModel.D53
-                    p = result.profile.parameters
+                    val importedCamera = if (result.profile.format == ProfileFormat.AIR) CameraModel.D72 else CameraModel.D53
+                    editor = editor.load(importedCamera, result.profile.parameters)
                     error = null
                 }
                 is ParseResult.Error -> error = result.message
             }
         }
     }
+    val ranges = remember(camera) { ProfileEngine.ranges(camera) }
     val generated = remember(camera, p) { ProfileEngine.generate(camera, p) }
 
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-        Scaffold(topBar = { TopAppBar(title = { Text("Camera Filter Studio") }) }) { padding ->
-            Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    fun adjust(update: (FilterParameters) -> FilterParameters) {
+        val current = editor.edit
+        editor = editor.copy(edit = current.adjust(update(current.parameters)))
+    }
+
+    MaterialTheme(colorScheme = cameraColorScheme()) {
+        Scaffold(topBar = {
+            Column {
+                TopAppBar(title = { Text("Camera Filter Studio") })
+                TabRow(selectedTabIndex = tab.ordinal) {
+                    EditorTab.entries.forEach { candidate ->
+                        val label = when (candidate) {
+                            EditorTab.EDITOR -> Res.string.editor_tab_editor
+                            EditorTab.PHOTO -> Res.string.photo_tab
+                        }
+                        Tab(selected = tab == candidate, onClick = { editor = editor.show(candidate) }, text = { Text(stringResource(label)) })
+                    }
+                }
+            }
+        }) { padding ->
+            val scroll = when (tab) {
+                EditorTab.EDITOR -> editorScroll
+                EditorTab.PHOTO -> photoScroll
+            }
+            Column(Modifier.padding(padding).verticalScroll(scroll).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (tab == EditorTab.PHOTO) {
+                    PhotoEditorTab(
+                        editor = photoEditor,
+                        presetQuery = photoPresetQuery,
+                        onPresetQueryChange = { photoPresetQuery = it },
+                        shakeEnabled = shakeEnabled,
+                        onShakeEnabledChange = { shakeEnabled = it },
+                    )
+                    return@Column
+                }
                 Text("Camera", style = MaterialTheme.typography.titleMedium)
                 var menu by remember { mutableStateOf(false) }
                 Box {
                     OutlinedButton(onClick = { menu = true }) { Text("${camera.displayName} — .${camera.format.extension}") }
-                    DropdownMenu(menu, { menu = false }) { CameraModel.entries.forEach { model -> DropdownMenuItem({ Text("${model.displayName} — .${model.format.extension}") }, { camera = model; p = ProfileEngine.defaults(model); menu = false }) } }
+                    DropdownMenu(menu, { menu = false }) { CameraModel.entries.forEach { model -> DropdownMenuItem({ Text("${model.displayName} — .${model.format.extension}") }, { editor = editor.chooseCamera(model); menu = false }) } }
                 }
                 HorizontalDivider()
                 Text("Preview", style = MaterialTheme.typography.titleMedium)
-                if (previewImage != null) Image(previewImage, previewName ?: "Camera photo", Modifier.fillMaxWidth().heightIn(max = 360.dp), contentScale = ContentScale.Fit, colorFilter = if (showAfter) generated.previewFilter(p) else null)
+                if (previewImage != null) Image(previewImage, previewName ?: "Camera photo", Modifier.fillMaxWidth().heightIn(max = 260.dp), contentScale = ContentScale.Fit, colorFilter = if (showAfter) generated.previewFilter(p) else null)
                 else Text("Choose a camera photo for an approximate preview.", style = MaterialTheme.typography.bodySmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     onChoosePreview?.let { OutlinedButton(it) { Text("Preview photo") } }
@@ -65,17 +108,31 @@ fun CameraFilterStudio(
                 }
                 Text("Approximation only: the camera's sensor ISP and exact LUT pipeline are undocumented.", style = MaterialTheme.typography.bodySmall)
                 HorizontalDivider()
+                PresetPicker(
+                    query = profilePresetQuery,
+                    onQueryChange = { profilePresetQuery = it },
+                    selected = edit.selected(camera),
+                    canUndo = edit.beforePreset != null,
+                    shakeEnabled = shakeEnabled,
+                    onShakeEnabledChange = { shakeEnabled = it },
+                    onSelect = { preset ->
+                        editor = editor.copy(edit = editor.edit.select(editor.camera, preset))
+                        showAfter = true
+                    },
+                    onUndo = { editor = editor.copy(edit = editor.edit.undo()) },
+                )
+                HorizontalDivider()
                 Text("Filter", style = MaterialTheme.typography.titleMedium)
-                ParamSlider("Brightness", p.brightness.toDouble(), ProfileEngine.ranges(camera).getValue("brightness")) { p = p.copy(brightness = it.roundToInt()) }
-                ParamSlider("Contrast", p.contrast, ProfileEngine.ranges(camera).getValue("contrast")) { p = p.copy(contrast = it) }
-                ParamSlider("Saturation", p.saturation, ProfileEngine.ranges(camera).getValue("saturation")) { p = p.copy(saturation = it) }
-                ParamSlider("Hue", p.hue.toDouble(), ProfileEngine.ranges(camera).getValue("hue")) { p = p.copy(hue = it.roundToInt()) }
+                ParamSlider("Brightness", p.brightness.toDouble(), ranges.getValue("brightness")) { value -> adjust { it.copy(brightness = value.roundToInt()) } }
+                ParamSlider("Contrast", p.contrast, ranges.getValue("contrast")) { value -> adjust { it.copy(contrast = value) } }
+                ParamSlider("Saturation", p.saturation, ranges.getValue("saturation")) { value -> adjust { it.copy(saturation = value) } }
+                ParamSlider("Hue", p.hue.toDouble(), ranges.getValue("hue")) { value -> adjust { it.copy(hue = value.roundToInt()) } }
                 Text("RGB Gamma", style = MaterialTheme.typography.titleMedium)
-                ParamSlider("Red", p.gammaR, ProfileEngine.ranges(camera).getValue("gammaR")) { p = p.copy(gammaR = it) }
-                ParamSlider("Green", p.gammaG, ProfileEngine.ranges(camera).getValue("gammaG")) { p = p.copy(gammaG = it) }
-                ParamSlider("Blue", p.gammaB, ProfileEngine.ranges(camera).getValue("gammaB")) { p = p.copy(gammaB = it) }
+                ParamSlider("Red", p.gammaR, ranges.getValue("gammaR")) { value -> adjust { it.copy(gammaR = value) } }
+                ParamSlider("Green", p.gammaG, ranges.getValue("gammaG")) { value -> adjust { it.copy(gammaG = value) } }
+                ParamSlider("Blue", p.gammaB, ranges.getValue("gammaB")) { value -> adjust { it.copy(gammaB = value) } }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton({ p = ProfileEngine.defaults(camera) }) { Text("Reset") }
+                    OutlinedButton({ editor = editor.chooseCamera(editor.camera) }) { Text("Reset") }
                     onImport?.let { OutlinedButton(it) { Text("Import profile") } }
                     Button({ onExport(generated) }) { Text("Export ${generated.filename}") }
                 }

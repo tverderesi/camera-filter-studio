@@ -89,8 +89,11 @@ JavaScript, run `node reference/generate-goldens.js` then `git diff --exit-code 
 
 ## Use
 
-Choose the camera, adjust the seven controls, optionally inspect the generated CCM/LUT under **Advanced**, and
-export. On Android, the system document picker chooses the destination. On desktop, use the file-save dialog.
+Choose the camera and tap a film canister in the **Presets** tab: Original, Bright Editorial, Warm Film, Cool Fade,
+Vivid Color, Mono, or Hard Mono. Each look updates the shared preview and the same seven controls used for export in **Editor**. **Undo preset** restores the previous settings
+until you make a manual adjustment, switch cameras, reset, or import another profile. You can inspect the
+generated CCM/LUT under **Advanced** before exporting. On Android, the system document picker chooses the
+destination. On desktop, use the file-save dialog.
 Copy the resulting single `.pro` or `.air` file to the root of the camera SD card; the source site warns that a
 camera selects the first compatible custom file when several are present.
 
@@ -100,8 +103,8 @@ values from arbitrary matrices or LUTs.
 
 ## Photos and preview
 
-**Preview photo** applies the exposed CCM plus brightness/contrast as a fast display approximation. It cannot
-reproduce the complete camera ISP. **Import from camera** copies multiple selected images into
+**Preview photo** applies the exposed CCM plus brightness/contrast as a fast display approximation. It does not
+apply the exported per-channel gamma LUTs or reproduce the complete camera ISP. **Import from camera** copies multiple selected images into
 `Pictures/Camera Filter Studio` on Android 10+ through MediaStore. No blanket storage permission is requested.
 
 See [docs/profile-format.md](docs/profile-format.md) for the observed representation and math.
@@ -113,3 +116,5 @@ See [docs/profile-format.md](docs/profile-format.md) for the observed representa
 - `composeApp/src/desktopMain`: macOS/Windows JVM dialogs and entry point
 - `composeApp/src/commonTest`: engine/parser tests
 - `reference`: untouched compatibility implementation and archived site
+
+See the [product roadmap](docs/roadmap.md) for the standalone photo editor and upcoming features.

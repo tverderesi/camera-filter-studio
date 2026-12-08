@@ -44,6 +44,10 @@ android {
     }
 }
 
+compose.resources {
+    packageOfResClass = "dev.thomas.camerafilter.resources"
+}
+
 compose.desktop {
     application {
         from(kotlin.targets["desktop"])
