@@ -17,7 +17,7 @@ These are original looks inspired by broad photographic editing styles:
 
 Both tabs display the selected look on a small display panel, above the
 searchable tray. Each tile shows an original 2D cartridge drawing. The artwork
-has no printed text or branding. The stock name sits below the look name and
+uses a bold outline, solid color fills, and a flat shadow. It has no printed text or branding. The stock name sits below the look name and
 is included in search. A selected tile has a distinct outline and accessible
 selection state.
 
