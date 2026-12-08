@@ -21,13 +21,13 @@ PALETTES = {
 def svg(paper, band):
     holes = ''.join(
         f'<rect x="{x}" y="{y}" width="4.7" height="5.4" rx="1.4"/>'
-        for y, positions in ((59, (112, 123, 134, 145, 156)), (98, (112, 123, 134)))
+        for y, positions in ((58, (112, 123, 134, 145, 156)), (127, (110, 120, 128)))
         for x in positions
     )
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="180" height="196" viewBox="0 0 180 196">
   <path fill="#100D17" fill-opacity=".52" d="M46 146h64l22 20H64l-25-10Z"/>
   <g stroke="#211D29" stroke-width="4.4" stroke-linejoin="round">
-    <path fill="#E1B282" d="M100 53h67v25c-17 1-24 11-29 29h-38Z"/>
+    <path fill="#E1B282" d="M100 50h67v27c-19 2-28 22-31 60h-36Z"/>
     <rect x="39" y="34" width="63" height="116" rx="3" fill="{paper}"/>
     <path d="M43 119h55v22H43z" fill="{band}" stroke="none"/>
     <rect x="60" y="21" width="21" height="15" rx="2" fill="#B6ADB9"/>
