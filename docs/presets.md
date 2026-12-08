@@ -1,7 +1,8 @@
 # Built-in looks
 
-Presets choose one valid set of camera-specific controls. They do not import
-a separate color map, modify the selected photo, or change the profile format.
+Both Camera Profiles and Photo Editor have the same searchable tray. In Camera
+Profiles a look fills the controls for the selected camera. In Photo Editor it
+affects the edited pixels, not the source file or the camera profile.
 These are original looks inspired by broad photographic editing styles:
 
 | Look | Intent |
@@ -14,9 +15,9 @@ These are original looks inspired by broad photographic editing styles:
 | Mono | Neutral-contrast black and white |
 | Hard Mono | Deeper, more contrasty black and white; Kodak Tri-X 400 reference |
 
-The **Presets** tab displays a horizontal tray of illustrated film canisters. A selected roll has a
+Both tabs display a horizontal tray of illustrated film canisters. A selected roll has a
 check mark as well as a different outline. When a look has a film reference, the
-picker shows it beneath the tray.
+picker shows it beneath the tray. Search accepts look names and film stock names.
 These approximate editing styles are not measured film simulations, official film
 profiles, or reproductions of another app’s presets.
 
@@ -36,10 +37,9 @@ always uses the same engine as a manually entered equivalent.
 
 ## Smoke test
 
-On Android and desktop, select a disposable colorful photo. Open the Presets
-tab, then choose Warm Film while Before is visible. Verify that the UI switches to After, both the
-preview changes, switching back to Editor exposes the same values, and Undo in
-the Presets tab restores the previous values. Choose Mono
-and verify the image loses color. In Editor, adjust saturation and use Export.
-Return to Presets and verify the Mono roll deselects and Undo disappears. Repeat with a PRO camera and an
-AIR camera; reopening each generated file should preserve the controls.
+On Android and desktop, open a disposable colorful photo in Photo Editor. Search
+for Portra, select Warm Film and save a test PNG. The exported image should
+match the preview. Switch to Camera Profiles and verify its controls and
+selected look are unchanged. Select Mono on a camera preview and check the
+camera profile export; repeat for both PRO and AIR cameras. Switch back to
+Photo Editor and verify its selected look and crop are unchanged.

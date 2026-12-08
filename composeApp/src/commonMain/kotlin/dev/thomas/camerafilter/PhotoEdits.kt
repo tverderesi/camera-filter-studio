@@ -14,6 +14,7 @@ internal data class PhotoEdits(
     val quarterTurns: Int = 0,
     val brightness: Int = 0,
     val saturation: Int = 100,
+    val film: FilterPreset = FilterPreset.ORIGINAL,
 ) {
     init {
         require(quarterTurns in 0..3 && brightness in -60..60 && saturation in 0..200)
@@ -51,6 +52,7 @@ internal fun editPhoto(source: PhotoPixels, edits: PhotoEdits, preview: Boolean 
     val pixels = IntArray(width * height)
     val s = edits.saturation / 100.0
     val brightness = edits.brightness
+    val film = PhotoFilm.build(edits.film)
     for (dy in 0 until height) {
         val y = top + dy * cropHeight / height
         for (dx in 0 until width) {
@@ -61,7 +63,8 @@ internal fun editPhoto(source: PhotoPixels, edits: PhotoEdits, preview: Boolean 
                 3 -> x * source.width + (source.width - 1 - y)
                 else -> y * source.width + x
             }
-            val pixel = source.argb[sourceIndex]
+            val original = source.argb[sourceIndex]
+            val pixel = film?.applyTo(original) ?: original
             pixels[dy * width + dx] = if (edits.saturation == 100 && brightness == 0) pixel else {
                 val r = (pixel ushr 16) and 255
                 val g = (pixel ushr 8) and 255

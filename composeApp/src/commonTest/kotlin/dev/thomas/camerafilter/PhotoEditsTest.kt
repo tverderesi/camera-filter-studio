@@ -7,6 +7,22 @@ import kotlin.test.assertTrue
 
 class PhotoEditsTest {
     @Test
+    fun sharedFilmLookChangesExportPixelsWithoutChangingSourceOrProfile() {
+        val pixels = intArrayOf(0x88724429.toInt(), 0xff386ca7.toInt())
+        val source = PhotoPixels(2, 1, pixels.copyOf())
+        val photo = PhotoEdits(quarterTurns = 1, brightness = 5, film = FilterPreset.WARM_FILM)
+        val camera = ProfileEditorState().chooseCamera(CameraModel.D72)
+        val originalProfile = camera.edit
+        val rendered = editPhoto(source, photo)
+        val preview = editPhoto(source, photo, preview = true)
+        assertTrue(rendered.argb.contentEquals(preview.argb))
+        assertTrue(!rendered.argb.contentEquals(editPhoto(source, photo.copy(film = FilterPreset.ORIGINAL)).argb))
+        assertTrue(source.argb.contentEquals(pixels))
+        assertEquals(pixels.map { it ushr 24 }, rendered.argb.map { it ushr 24 })
+        assertEquals(originalProfile, camera.show(EditorTab.PHOTO).show(EditorTab.EDITOR).edit)
+    }
+
+    @Test
     fun quarterTurnMapsEveryPixelAndDoesNotMutateSource() {
         val source = PhotoPixels(3, 2, intArrayOf(0, 1, 2, 3, 4, 5))
         val clockwise = editPhoto(source, PhotoEdits().rotate(1))

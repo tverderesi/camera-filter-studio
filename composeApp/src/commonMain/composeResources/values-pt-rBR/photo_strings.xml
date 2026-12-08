@@ -16,6 +16,6 @@
     <string name="photo_save">Salvar PNG editado</string>
     <string name="photo_save_error">Não foi possível salvar a cópia. Escolha um novo arquivo e tente novamente.</string>
     <string name="photo_saved">Cópia editada salva.</string>
-    <string name="photo_tab">Foto</string>
+    <string name="photo_tab">Editar foto</string>
     <string name="photo_title">Editor de fotos</string>
 </resources>

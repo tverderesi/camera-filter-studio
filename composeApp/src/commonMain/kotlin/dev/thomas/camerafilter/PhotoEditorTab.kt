@@ -20,12 +20,31 @@ internal class PhotoEditorState {
     var source by mutableStateOf<PhotoPixels?>(null)
         private set
     var edits by mutableStateOf(PhotoEdits())
+    var previousFilm by mutableStateOf<FilterPreset?>(null)
+        private set
     var busy by mutableStateOf(false)
     var notice by mutableStateOf<PhotoNotice?>(null)
 
     fun open(pixels: PhotoPixels) {
         source = pixels
+        reset()
+    }
+
+    fun reset() {
+        previousFilm = null
         edits = PhotoEdits()
+    }
+
+    fun pickFilm(film: FilterPreset) {
+        if (edits.film == film) return
+        previousFilm = edits.film
+        edits = edits.copy(film = film)
+    }
+
+    fun undoFilm() {
+        val prior = previousFilm ?: return
+        edits = edits.copy(film = prior)
+        previousFilm = null
     }
 }
 
@@ -43,7 +62,7 @@ internal fun rememberPhotoEditor(): PhotoEditor {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PhotoEditorTab(editor: PhotoEditor) {
+internal fun PhotoEditorTab(editor: PhotoEditor, presetQuery: String, onPresetQueryChange: (String) -> Unit) {
     val (state, actions) = editor
     val source = state.source
     val edits = state.edits
@@ -74,6 +93,16 @@ internal fun PhotoEditorTab(editor: PhotoEditor) {
     rendered?.takeIf { it.first === source }?.second?.let {
         Image(it, stringResource(Res.string.photo_preview), Modifier.fillMaxWidth().heightIn(max = 370.dp), contentScale = ContentScale.Fit)
     }
+    PresetPicker(
+        query = presetQuery,
+        onQueryChange = onPresetQueryChange,
+        selected = edits.film,
+        canUndo = state.previousFilm != null,
+        enabled = !state.busy,
+        onSelect = { if (!state.busy) state.pickFilm(it) },
+        onUndo = { if (!state.busy) state.undoFilm() },
+    )
+    HorizontalDivider()
     Text(stringResource(Res.string.photo_center_crop), style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PhotoCrop.entries.forEach { crop ->
@@ -99,7 +128,7 @@ internal fun PhotoEditorTab(editor: PhotoEditor) {
         OutlinedButton(onClick = { state.edits = state.edits.rotate(1) }, enabled = !state.busy) {
             Text(stringResource(Res.string.photo_rotate_right))
         }
-        TextButton(onClick = { state.edits = PhotoEdits() }, enabled = !state.busy) {
+        TextButton(onClick = state::reset, enabled = !state.busy) {
             Text(stringResource(Res.string.photo_reset))
         }
     }

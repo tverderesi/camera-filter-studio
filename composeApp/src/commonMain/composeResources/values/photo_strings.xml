@@ -16,6 +16,6 @@
     <string name="photo_save">Save edited PNG</string>
     <string name="photo_save_error">Could not save a copy. Choose a new file and try again.</string>
     <string name="photo_saved">Edited copy saved.</string>
-    <string name="photo_tab">Photo</string>
+    <string name="photo_tab">Photo Editor</string>
     <string name="photo_title">Photo editor</string>
 </resources>

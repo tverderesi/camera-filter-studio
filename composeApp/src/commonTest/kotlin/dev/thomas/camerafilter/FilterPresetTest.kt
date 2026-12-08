@@ -78,14 +78,14 @@ class FilterPresetTest {
     }
 
     @Test
-    fun movingBetweenEditorAndPresetsDoesNotApplyOrDiscardAnyLook() {
+    fun movingBetweenCameraProfilesAndPhotoDoesNotApplyOrDiscardAnyLook() {
         val initial = ProfileEditorState().chooseCamera(CameraModel.D72)
         val custom = initial.copy(edit = initial.edit.adjust(initial.edit.parameters.copy(saturation = 1.37)))
-        val presets = custom.show(EditorTab.PRESETS)
-        assertEquals(custom.edit, presets.edit)
-        assertEquals(custom.camera, presets.camera)
-        val selected = presets.copy(edit = presets.edit.select(presets.camera, FilterPreset.WARM_FILM))
-        val returned = selected.show(EditorTab.EDITOR)
+        val selected = custom.copy(edit = custom.edit.select(custom.camera, FilterPreset.WARM_FILM))
+        val photo = selected.show(EditorTab.PHOTO)
+        assertEquals(selected.edit, photo.edit)
+        assertEquals(selected.camera, photo.camera)
+        val returned = photo.show(EditorTab.EDITOR)
         assertEquals(selected.edit, returned.edit)
         assertEquals(
             ProfileEngine.generate(selected.camera, selected.edit.parameters),

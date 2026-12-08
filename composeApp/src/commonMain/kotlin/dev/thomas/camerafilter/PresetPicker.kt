@@ -54,6 +54,7 @@ internal fun PresetPicker(
     onQueryChange: (String) -> Unit,
     selected: FilterPreset?,
     canUndo: Boolean,
+    enabled: Boolean = true,
     onSelect: (FilterPreset) -> Unit,
     onUndo: () -> Unit,
 ) {
@@ -64,6 +65,7 @@ internal fun PresetPicker(
         onValueChange = onQueryChange,
         label = { Text(stringResource(Res.string.preset_search)) },
         singleLine = true,
+        enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
     )
     val looks = FilterPreset.entries.map { preset ->
@@ -101,7 +103,7 @@ internal fun PresetPicker(
                             shape,
                         )
                         .onFocusChanged { focused = it.isFocused }
-                        .selectable(selected = active, role = Role.RadioButton, onClick = { onSelect(preset) })
+                        .selectable(selected = active, role = Role.RadioButton, enabled = enabled, onClick = { onSelect(preset) })
                         .padding(horizontal = 6.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -117,7 +119,7 @@ internal fun PresetPicker(
             }
         }
     }
-    if (canUndo) TextButton(onClick = onUndo) { Text(stringResource(Res.string.preset_undo)) }
+    if (canUndo) TextButton(onClick = onUndo, enabled = enabled) { Text(stringResource(Res.string.preset_undo)) }
     selected?.filmReference?.let { stock ->
         Text(
             stringResource(Res.string.preset_film_reference, stock),

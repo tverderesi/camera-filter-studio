@@ -1,7 +1,7 @@
 # Photo editing
 
 Photo opens a separate local image, applies a centered aspect crop, quarter-turn
-rotation, brightness and saturation, and saves a new PNG. Image edits have no
+rotation, brightness, saturation and an optional film look, and saves a new PNG. Image edits have no
 effect on the separate camera-profile settings, and there's no cloud upload.
 Opening a new photo resets the photo controls. Switching tabs leaves them alone.
 
@@ -18,7 +18,7 @@ saved across app restart until the user exports a copy.
 
 ## Smoke test
 
-Open a disposable photo, select square, rotate right, reduce saturation, then
+Open a disposable photo, select square, rotate right, pick a film look, then
 switch tabs and back. Confirm the edits stayed put and the camera profile values
 did not change. Save to a new filename, reopen that PNG in a viewer and check
 size, orientation, and color. Cancel a second save and confirm no file appears.

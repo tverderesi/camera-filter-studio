@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_tab_editor">Editor</string>
+    <string name="editor_tab_editor">Camera Profiles</string>
     <string name="preset_bright_editorial">Bright Editorial</string>
     <string name="preset_cool_fade">Cool Fade</string>
     <string name="preset_film_reference">Film reference: %1$s</string>
