@@ -1,0 +1,11 @@
+{
+  "name": "camera-filter-studio-release-tools",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test plan.test.ts" },
+  "dependencies": {
+    "@semantic-release/commit-analyzer": "13.0.1",
+    "conventional-changelog-conventionalcommits": "9.1.0",
+    "semver": "7.7.4"
+  }
+}

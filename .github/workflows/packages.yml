@@ -137,19 +137,50 @@ jobs:
           path: release/*
           if-no-files-found: error
 
+  release_plan:
+    name: Plan next preview version (read-only)
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+    defaults:
+      run:
+        working-directory: .github/release-tools
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$(node plan.ts "$GITHUB_WORKSPACE" "$GITHUB_SHA")
+          if [[ -n "$tag" ]]; then
+            echo "Preview candidate: $tag from $GITHUB_SHA"
+            printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+          fi
+
   publish_release:
     name: Publish GitHub release
-    needs: assemble_release
+    needs: [assemble_release, release_plan]
     if: >-
-      github.event_name == 'push' && github.ref_type == 'tag' &&
-      github.event.created && !github.event.deleted &&
-      github.repository == 'tverderesi/camera-filter-studio'
+      !cancelled() && needs.assemble_release.result == 'success' &&
+      github.event_name == 'push' && github.repository == 'tverderesi/camera-filter-studio' &&
+      ((github.ref_type == 'tag' && github.event.created && !github.event.deleted) ||
+       (github.ref == 'refs/heads/main' && needs.release_plan.result == 'success' && needs.release_plan.outputs.tag != ''))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
     concurrency:
-      group: release-${{ github.ref }}
+      group: camera-filter-studio-release
       cancel-in-progress: false
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -161,9 +192,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          PLANNED_TAG: ${{ needs.release_plan.outputs.tag }}
         run: |
           set -euo pipefail
-          tag="$GITHUB_REF_NAME"
+          automatic=false
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            automatic=true
+            tag="$PLANNED_TAG"
+          else
+            tag="$GITHUB_REF_NAME"
+          fi
           numeric='(0|[1-9][0-9]*)'
           pre='(0|[1-9][0-9]*|[0-9a-zA-Z-]*[a-zA-Z-][0-9a-zA-Z-]*)'
           version="^v$numeric\\.$numeric\\.$numeric(-$pre(\\.$pre)*)?$"
@@ -171,10 +209,19 @@ jobs:
             echo "::error::Expected vMAJOR.MINOR.PATCH, optionally followed by a SemVer prerelease suffix"
             exit 1
           fi
-          live_tag=$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)
-          [[ "$live_tag" == "$GITHUB_SHA" ]] || { echo "::error::Tag moved after this run started"; exit 1; }
-          relation=$(gh api "repos/$GH_REPO/compare/$GITHUB_SHA...main" --jq .status)
-          [[ "$relation" == identical || "$relation" == ahead ]] || { echo "::error::Release commit is not on main"; exit 1; }
+          if [[ "$automatic" == true ]]; then
+            [[ "$tag" == *-preview.1 ]] || { echo "::error::Automatic releases must be preview builds"; exit 1; }
+            current_main=$(gh api "repos/$GH_REPO/branches/main" --jq .commit.sha)
+            if [[ "$current_main" != "$GITHUB_SHA" ]]; then
+              echo "Newer main build exists; leaving release to that build."
+              exit 0
+            fi
+          else
+            live_tag=$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)
+            [[ "$live_tag" == "$GITHUB_SHA" ]] || { echo "::error::Tag moved after this run started"; exit 1; }
+            relation=$(gh api "repos/$GH_REPO/compare/$GITHUB_SHA...main" --jq .status)
+            [[ "$relation" == identical || "$relation" == ahead ]] || { echo "::error::Release commit is not on main"; exit 1; }
+          fi
 
           existing=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')
           if grep -Fxq -- "$tag" <<< "$existing"; then
@@ -190,11 +237,20 @@ jobs:
             CameraFilterStudio-macOS-x64.dmg
           )
           sha256sum "${files[@]}" | cmp - SHA256SUMS.txt
-          flags=()
-          if [[ "$tag" == *-* ]]; then flags+=(--prerelease); fi
+          if [[ "$automatic" == true ]]; then
+            # Create (never update) the exact tested tag and publish in this run.
+            # A tag made with GITHUB_TOKEN does not trigger another workflow run.
+            gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA" >/dev/null
+          fi
+          [[ "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" == "$GITHUB_SHA" ]] || {
+            echo "::error::Release tag does not match the tested source"; exit 1;
+          }
           notes=$(printf 'Development builds: macOS is not notarized, Windows is unsigned, and Android uses a debug signature.\n\nSee SHA256SUMS.txt to verify downloads. Built and tested from commit %s.' "$GITHUB_SHA")
-          gh release create "$tag" "${files[@]}" SHA256SUMS.txt --draft --verify-tag --title "Camera Filter Studio $tag" --notes "$notes" "${flags[@]}"
+          gh release create "$tag" "${files[@]}" SHA256SUMS.txt --draft --verify-tag --title "Camera Filter Studio $tag" --notes "$notes" --prerelease --latest=false
           expected=$(printf '%s\n' "${files[@]}" SHA256SUMS.txt | sort)
           uploaded=$(gh release view "$tag" --json assets --jq '.assets[].name' | sort)
           [[ "$uploaded" == "$expected" ]] || { echo "::error::Release assets did not match; release remains a draft"; exit 1; }
-          gh release edit "$tag" --draft=false
+          [[ "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" == "$GITHUB_SHA" ]] || {
+            echo "::error::Tag moved while staging assets; release remains a draft"; exit 1;
+          }
+          gh release edit "$tag" --draft=false --prerelease --latest=false
