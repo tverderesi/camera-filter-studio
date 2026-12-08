@@ -32,6 +32,7 @@ fun CameraFilterStudio(
     val editorScroll = rememberScrollState()
     val photoScroll = rememberScrollState()
     val photoEditor = rememberPhotoEditor()
+    val privatePresets = rememberPrivatePresetLibrary()
     var profilePresetQuery by remember { mutableStateOf("") }
     var photoPresetQuery by remember { mutableStateOf("") }
     var shakeEnabled by remember { mutableStateOf(false) }
@@ -85,6 +86,7 @@ fun CameraFilterStudio(
                 if (tab == EditorTab.PHOTO) {
                     PhotoEditorTab(
                         editor = photoEditor,
+                        privatePresets = privatePresets,
                         presetQuery = photoPresetQuery,
                         onPresetQueryChange = { photoPresetQuery = it },
                         shakeEnabled = shakeEnabled,
@@ -133,6 +135,11 @@ fun CameraFilterStudio(
                         },
                         onUndo = { editor = editor.copy(edit = editor.edit.undo()) },
                     )
+                    HorizontalDivider()
+                    PrivatePresetControls(privatePresets, profilePresetQuery, edit.privatePreset, enabled = true) { preset ->
+                        editor = editor.copy(edit = editor.edit.select(editor.camera, preset))
+                        showAfter = true
+                    }
                     HorizontalDivider()
                     Text("Filter", style = MaterialTheme.typography.titleMedium)
                     ParamSlider("Brightness", p.brightness.toDouble(), ranges.getValue("brightness")) { value -> adjust { it.copy(brightness = value.roundToInt()) } }

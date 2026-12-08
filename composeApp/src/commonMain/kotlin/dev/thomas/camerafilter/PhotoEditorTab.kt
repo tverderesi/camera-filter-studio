@@ -18,7 +18,7 @@ internal class PhotoEditorState {
     var source by mutableStateOf<PhotoPixels?>(null)
         private set
     var edits by mutableStateOf(PhotoEdits())
-    var previousFilm by mutableStateOf<FilterPreset?>(null)
+    var previousFilm by mutableStateOf<Pair<FilterPreset, PrivatePreset?>?>(null)
         private set
     var busy by mutableStateOf(false)
     var notice by mutableStateOf<PhotoNotice?>(null)
@@ -34,14 +34,20 @@ internal class PhotoEditorState {
     }
 
     fun pickFilm(film: FilterPreset) {
-        if (edits.film == film) return
-        previousFilm = edits.film
-        edits = edits.copy(film = film)
+        if (edits.film == film && edits.privatePreset == null) return
+        previousFilm = edits.film to edits.privatePreset
+        edits = edits.copy(film = film, privatePreset = null)
+    }
+
+    fun pickFilm(preset: PrivatePreset) {
+        if (edits.privatePreset == preset) return
+        previousFilm = edits.film to edits.privatePreset
+        edits = edits.copy(film = FilterPreset.ORIGINAL, privatePreset = preset)
     }
 
     fun undoFilm() {
         val prior = previousFilm ?: return
-        edits = edits.copy(film = prior)
+        edits = edits.copy(film = prior.first, privatePreset = prior.second)
         previousFilm = null
     }
 }
@@ -62,6 +68,7 @@ internal fun rememberPhotoEditor(): PhotoEditor {
 @Composable
 internal fun PhotoEditorTab(
     editor: PhotoEditor,
+    privatePresets: PrivatePresetLibrary,
     presetQuery: String,
     onPresetQueryChange: (String) -> Unit,
     shakeEnabled: Boolean,
@@ -96,7 +103,12 @@ internal fun PhotoEditorTab(
             )
         }
     }
-    if (source == null) return
+    if (source == null) {
+        PreviewControls {
+            PrivatePresetControls(privatePresets, presetQuery, null, enabled = !state.busy, showLooks = false) {}
+        }
+        return
+    }
     rendered?.takeIf { it.first === source }?.second?.let {
         FullWidthPhotoPreview(it, stringResource(Res.string.photo_preview))
     }
@@ -104,7 +116,7 @@ internal fun PhotoEditorTab(
         PresetPicker(
             query = presetQuery,
             onQueryChange = onPresetQueryChange,
-            selected = edits.film,
+            selected = edits.film.takeIf { edits.privatePreset == null },
             canUndo = state.previousFilm != null,
             enabled = !state.busy,
             shakeEnabled = shakeEnabled,
@@ -112,6 +124,9 @@ internal fun PhotoEditorTab(
             onSelect = { if (!state.busy) state.pickFilm(it) },
             onUndo = { if (!state.busy) state.undoFilm() },
         )
+        PrivatePresetControls(privatePresets, presetQuery, edits.privatePreset, enabled = !state.busy) { preset ->
+            if (!state.busy) state.pickFilm(preset)
+        }
         HorizontalDivider()
         Text(stringResource(Res.string.photo_center_crop), style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
