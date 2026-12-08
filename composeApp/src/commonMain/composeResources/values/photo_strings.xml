@@ -1,0 +1,21 @@
+<resources>
+    <string name="photo_brightness">Brightness: %1$d</string>
+    <string name="photo_center_crop">Center crop</string>
+    <string name="photo_crop_landscape">Landscape · 16:9</string>
+    <string name="photo_crop_original">Original ratio</string>
+    <string name="photo_crop_portrait">Portrait · 4:5</string>
+    <string name="photo_crop_square">Square · 1:1</string>
+    <string name="photo_non_destructive">Edit a copy. The original and your camera profile are unchanged.</string>
+    <string name="photo_open">Open photo</string>
+    <string name="photo_open_error">Could not open this photo. Try a JPEG or PNG.</string>
+    <string name="photo_preview">Edited photo preview</string>
+    <string name="photo_reset">Reset photo edits</string>
+    <string name="photo_rotate_left">Rotate left</string>
+    <string name="photo_rotate_right">Rotate right</string>
+    <string name="photo_saturation">Saturation: %1$d</string>
+    <string name="photo_save">Save edited PNG</string>
+    <string name="photo_save_error">Could not save a copy. Choose a new file and try again.</string>
+    <string name="photo_saved">Edited copy saved.</string>
+    <string name="photo_tab">Photo</string>
+    <string name="photo_title">Photo editor</string>
+</resources>

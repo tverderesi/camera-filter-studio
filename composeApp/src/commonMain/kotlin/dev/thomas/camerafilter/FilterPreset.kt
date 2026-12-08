@@ -69,7 +69,7 @@ internal data class PresetEditState(
     fun selected(camera: CameraModel) = FilterPreset.entries.firstOrNull { it.parameters(camera) == parameters }
 }
 
-internal enum class EditorTab { EDITOR, PRESETS }
+internal enum class EditorTab { EDITOR, PRESETS, PHOTO }
 
 internal data class ProfileEditorState(
     val camera: CameraModel = CameraModel.D53,

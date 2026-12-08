@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import dev.thomas.camerafilter.resources.Res
 import dev.thomas.camerafilter.resources.editor_tab_editor
 import dev.thomas.camerafilter.resources.preset_title
+import dev.thomas.camerafilter.resources.photo_tab
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -33,6 +34,8 @@ fun CameraFilterStudio(
     val (camera, tab, edit) = editor
     val editorScroll = rememberScrollState()
     val presetsScroll = rememberScrollState()
+    val photoScroll = rememberScrollState()
+    val photoEditor = rememberPhotoEditor()
     var presetQuery by remember { mutableStateOf("") }
     val p = edit.parameters
     var advanced by remember { mutableStateOf(false) }
@@ -64,14 +67,26 @@ fun CameraFilterStudio(
                 TopAppBar(title = { Text("Camera Filter Studio") })
                 TabRow(selectedTabIndex = tab.ordinal) {
                     EditorTab.entries.forEach { candidate ->
-                        val label = if (candidate == EditorTab.EDITOR) Res.string.editor_tab_editor else Res.string.preset_title
+                        val label = when (candidate) {
+                            EditorTab.EDITOR -> Res.string.editor_tab_editor
+                            EditorTab.PRESETS -> Res.string.preset_title
+                            EditorTab.PHOTO -> Res.string.photo_tab
+                        }
                         Tab(selected = tab == candidate, onClick = { editor = editor.show(candidate) }, text = { Text(stringResource(label)) })
                     }
                 }
             }
         }) { padding ->
-            val scroll = if (tab == EditorTab.EDITOR) editorScroll else presetsScroll
+            val scroll = when (tab) {
+                EditorTab.EDITOR -> editorScroll
+                EditorTab.PRESETS -> presetsScroll
+                EditorTab.PHOTO -> photoScroll
+            }
             Column(Modifier.padding(padding).verticalScroll(scroll).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (tab == EditorTab.PHOTO) {
+                    PhotoEditorTab(photoEditor)
+                    return@Column
+                }
                 Text("Camera", style = MaterialTheme.typography.titleMedium)
                 var menu by remember { mutableStateOf(false) }
                 Box {
