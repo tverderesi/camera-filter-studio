@@ -3,7 +3,6 @@
     <string name="editor_tab_editor">Camera Profiles</string>
     <string name="preset_bright_editorial">Bright Editorial</string>
     <string name="preset_cool_fade">Cool Fade</string>
-    <string name="preset_film_reference">Film reference: %1$s</string>
     <string name="preset_hard_mono">Hard Mono</string>
     <string name="preset_hint">Choose a roll to preview its look. Fine-tune it in Editor.</string>
     <string name="preset_mono">Mono</string>

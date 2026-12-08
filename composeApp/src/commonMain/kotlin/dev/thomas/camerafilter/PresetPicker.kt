@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -35,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import dev.thomas.camerafilter.resources.Res
 import dev.thomas.camerafilter.resources.preset_bright_editorial
 import dev.thomas.camerafilter.resources.preset_cool_fade
-import dev.thomas.camerafilter.resources.preset_film_reference
 import dev.thomas.camerafilter.resources.preset_hard_mono
 import dev.thomas.camerafilter.resources.preset_hint
 import dev.thomas.camerafilter.resources.preset_mono
@@ -107,24 +107,28 @@ internal fun PresetPicker(
                         .padding(horizontal = 6.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    FilmCanister(preset, active, Modifier.size(width = 64.dp, height = 70.dp))
+                    FilmCanister(preset, Modifier.size(width = 70.dp, height = 72.dp))
                     Text(
                         name,
-                        modifier = Modifier.heightIn(min = 36.dp),
+                        modifier = Modifier.heightIn(min = 32.dp),
                         color = if (active) c.onSecondaryContainer else c.onSurface,
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.labelMedium,
                     )
+                    if (preset.filmReference != null) {
+                        Text(
+                            preset.filmReference,
+                            modifier = Modifier.heightIn(min = 28.dp),
+                            color = if (active) c.onSecondaryContainer else c.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    } else {
+                        Spacer(Modifier.heightIn(min = 28.dp))
+                    }
                 }
             }
         }
     }
     if (canUndo) TextButton(onClick = onUndo, enabled = enabled) { Text(stringResource(Res.string.preset_undo)) }
-    selected?.filmReference?.let { stock ->
-        Text(
-            stringResource(Res.string.preset_film_reference, stock),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
-    }
 }

@@ -8,11 +8,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Path
 
-/** Original illustration; the label palette never reproduces film packaging. */
+/** An unbranded 35mm cartridge: thin crimped rims, a curved paper label, and a shaped film leader. */
 @Composable
-internal fun FilmCanister(preset: FilterPreset, selected: Boolean, modifier: Modifier = Modifier) {
+internal fun FilmCanister(preset: FilterPreset, modifier: Modifier = Modifier) {
     val paper = when (preset) {
         FilterPreset.ORIGINAL -> Color(0xFFC0C8C8)
         FilterPreset.BRIGHT_EDITORIAL -> Color(0xFFC8DBB5)
@@ -22,72 +22,51 @@ internal fun FilmCanister(preset: FilterPreset, selected: Boolean, modifier: Mod
         FilterPreset.MONO -> Color(0xFFDDD9CE)
         FilterPreset.HARD_MONO -> Color(0xFFA9A3BB)
     }
+
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        val center = w * .49f
-        val edge = w * .16f
-        val shellWidth = w * .66f
-        val radius = CornerRadius(w * .075f)
-        // A cartridge rests just above its shadow; a sliver of leader sticks out at the side.
-        drawOval(Color(0x29000000), Offset(w * .08f, h * .87f), Size(w * .85f, h * .12f))
-        drawRoundRect(
-            Color(0xFF343943),
-            Offset(w * .72f, h * .44f),
-            Size(w * .22f, h * .39f),
-            CornerRadius(w * .02f),
+        val left = w * .15f
+        val bodyWidth = w * .58f
+        val bodyTop = h * .17f
+        val bodyBottom = h * .86f
+        val curve = CornerRadius(w * .045f)
+
+        drawOval(Color(0x26000000), Offset(w * .10f, h * .87f), Size(w * .82f, h * .09f))
+        val leader = Path().apply {
+            moveTo(w * .66f, h * .54f)
+            quadraticTo(w * .84f, h * .49f, w * .97f, h * .54f)
+            lineTo(w * .96f, h * .67f)
+            quadraticTo(w * .83f, h * .65f, w * .81f, h * .76f)
+            lineTo(w * .66f, h * .79f)
+            close()
+        }
+        drawPath(
+            leader,
+            Brush.horizontalGradient(listOf(Color(0xFF302018), Color(0xFFB98656)), w * .68f, w * .97f),
         )
         for (index in 0..3) {
-            drawRoundRect(
-                Color(0xFF6A7079),
-                Offset(w * .84f, h * (.465f + index * .09f)),
-                Size(w * .063f, h * .038f),
-                CornerRadius(w * .01f),
-            )
+            drawRoundRect(Color(0x88412B24), Offset(w * (.73f + index * .055f), h * .563f),
+                Size(w * .025f, h * .024f), CornerRadius(w * .004f))
         }
+
         drawRoundRect(
-            Brush.horizontalGradient(listOf(Color(0xFF3A414C), Color(0xFF9299A5), Color(0xFF323842))),
-            Offset(edge, h * .13f),
-            Size(shellWidth, h * .72f),
-            radius,
+            Brush.horizontalGradient(listOf(Color(0xFF252428), Color(0xFF57585D), Color(0xFF1A191E)), left, left + bodyWidth),
+            Offset(left, bodyTop), Size(bodyWidth, bodyBottom - bodyTop), curve,
         )
         drawRoundRect(
-            Brush.horizontalGradient(listOf(paper.copy(alpha = .74f), paper, paper.copy(alpha = .8f))),
-            Offset(edge, h * .30f),
-            Size(shellWidth, h * .42f),
-            CornerRadius(w * .028f),
+            Brush.horizontalGradient(listOf(paper.copy(alpha = .64f), paper, paper.copy(alpha = .72f)), left, left + bodyWidth),
+            Offset(left, h * .27f), Size(bodyWidth, h * .48f), CornerRadius(w * .013f),
         )
-        drawLine(
-            paper.copy(alpha = .65f), Offset(w * .24f, h * .35f), Offset(w * .73f, h * .35f),
-            strokeWidth = h * .013f, cap = StrokeCap.Round,
+        drawRect(Color(0x24000000), Offset(left, h * .64f), Size(bodyWidth, h * .075f))
+        drawRoundRect(Color(0x740B1520), Offset(w * .24f, h * .45f), Size(w * .27f, h * .026f), curve)
+        drawRoundRect(Color(0x480B1520), Offset(w * .24f, h * .51f), Size(w * .18f, h * .017f), curve)
+        val metal = Brush.horizontalGradient(
+            listOf(Color(0xFF44454B), Color(0xFFC3BEC0), Color(0xFF76757B), Color(0xFF39383E)), left, left + bodyWidth,
         )
-        drawLine(
-            Color(0x470B1520), Offset(w * .24f, h * .65f), Offset(w * .73f, h * .65f),
-            strokeWidth = h * .015f, cap = StrokeCap.Round,
-        )
-        drawLine(
-            Color(0xAE0B1520), Offset(w * .26f, h * .53f), Offset(w * .52f, h * .53f),
-            strokeWidth = h * .032f, cap = StrokeCap.Round,
-        )
-        // Ribbed metal caps give each swatch an edge; selected rolls carry a contrasting notch.
-        for (y in listOf(.16f, .77f)) {
-            drawRoundRect(Color(0xFF22262E), Offset(w * .115f, h * y), Size(w * .75f, h * .105f), radius)
-            for (rib in 0..5) {
-                val x = w * (.22f + .105f * rib)
-                drawLine(Color(0xFF555D68), Offset(x, h * (y + .027f)), Offset(x, h * (y + .077f)), strokeWidth = w * .014f)
-            }
-        }
-        drawRoundRect(Color(0xFF505865), Offset(center - w * .14f, h * .06f), Size(w * .28f, h * .12f), radius)
-        if (selected) {
-            drawCircle(Color(0xFF17263A), w * .09f, Offset(w * .68f, h * .49f))
-            drawLine(
-                Color(0xFFF1F7FC), Offset(w * .645f, h * .49f), Offset(w * .677f, h * .52f),
-                strokeWidth = w * .018f, cap = StrokeCap.Round,
-            )
-            drawLine(
-                Color(0xFFF1F7FC), Offset(w * .677f, h * .52f), Offset(w * .726f, h * .459f),
-                strokeWidth = w * .018f, cap = StrokeCap.Round,
-            )
-        }
+        drawOval(metal, Offset(left, h * .132f), Size(bodyWidth, h * .105f))
+        drawOval(Color(0xFF27262A), Offset(w * .37f, h * .107f), Size(w * .135f, h * .073f))
+        drawRoundRect(metal, Offset(left - 1f, h * .199f), Size(bodyWidth + 2f, h * .028f), curve)
+        drawRoundRect(metal, Offset(left - 1f, h * .829f), Size(bodyWidth + 2f, h * .033f), curve)
     }
 }

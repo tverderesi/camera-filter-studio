@@ -3,7 +3,6 @@
     <string name="editor_tab_editor">Perfis de câmera</string>
     <string name="preset_bright_editorial">Editorial claro</string>
     <string name="preset_cool_fade">Frio suave</string>
-    <string name="preset_film_reference">Filme de referência: %1$s</string>
     <string name="preset_hard_mono">P&amp;B contrastado</string>
     <string name="preset_hint">Escolha um rolo para ver o estilo. Faça os ajustes finos no Editor.</string>
     <string name="preset_mono">Monocromático</string>
