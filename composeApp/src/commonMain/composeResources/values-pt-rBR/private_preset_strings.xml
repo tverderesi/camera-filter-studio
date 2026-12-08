@@ -1,0 +1,7 @@
+<resources>
+    <string name="private_preset_import">Importar pacote de predefinições</string>
+    <string name="private_preset_title">Predefinições privadas</string>
+    <string name="private_preset_loaded">%1$d predefinições privadas carregadas.</string>
+    <string name="private_preset_error">Não foi possível abrir ou salvar o arquivo .cfpack. As predefinições existentes foram mantidas.</string>
+    <string name="private_preset_no_match">Nenhuma predefinição privada corresponde à busca.</string>
+</resources>

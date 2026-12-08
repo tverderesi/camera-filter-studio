@@ -23,8 +23,12 @@ internal class PhotoFilm private constructor(
     companion object {
         fun build(preset: FilterPreset): PhotoFilm? {
             if (preset == FilterPreset.ORIGINAL) return null
-            val profile = ProfileEngine.generate(CameraModel.D53, preset.parameters(CameraModel.D53))
-            return PhotoFilm(profile.matrix.toIntArray(), profile.redLut.toIntArray(), profile.greenLut.toIntArray(), profile.blueLut.toIntArray())
+            return fromProfile(ProfileEngine.generate(CameraModel.D53, preset.parameters(CameraModel.D53)))
         }
+
+        fun build(recipe: CameraRecipe): PhotoFilm = fromProfile(recipe.compile(CameraModel.D53).profile)
+
+        private fun fromProfile(profile: GeneratedProfile) =
+            PhotoFilm(profile.matrix.toIntArray(), profile.redLut.toIntArray(), profile.greenLut.toIntArray(), profile.blueLut.toIntArray())
     }
 }

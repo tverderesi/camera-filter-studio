@@ -61,3 +61,20 @@ use gamma tenths and the existing native engine for the matrix, LUT, and
 encoding. AIR cannot store contrast exactly twice neutral: 256 clips to 255.
 The reported effective multiplier is 255/128. Retained curves and other rich
 fields stay in the base recipe.
+
+## Add private packs to Studio
+
+On either **Editor** or **Photo**, tap **Import preset pack** and choose a
+`.cfpack`. The same private collection is searchable in both tabs, with the
+film collection shown below each imported preset name. Open a photo before
+applying a preset in **Photo**. In **Editor**, select the target camera before
+applying the look, then use the normal profile export. Importing the same pack
+twice does not duplicate its entries; different variants stay separate.
+
+The pack is offline UTF-8 text, at most 2 MiB and 1,000 entries. Its first line
+is `camera-preset-pack/v1`. Each entry starts with its name, a tab and its
+collection label; the next lines are one `camera-recipe/v1` recipe followed
+by a line containing only `---`. Unknown versions and invalid entries reject
+the entire import. Packs are stored privately on the device (not in Android
+automatic app backup), never included in the installer, and use only the
+camera-compatible approximation for the editor preview and exported photo.
