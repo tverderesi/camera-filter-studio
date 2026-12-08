@@ -12,7 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
-internal enum class PhotoNotice { OPEN_FAILED, SAVED, SAVE_FAILED }
+internal enum class PhotoNotice { OPEN_FAILED, SAVED, SAVE_FAILED, SAVE_FORMAT_UNSUPPORTED }
 
 internal class PhotoEditorState {
     var source by mutableStateOf<PhotoPixels?>(null)
@@ -96,6 +96,7 @@ internal fun PhotoEditorTab(
                 stringResource(when (notice) {
                     PhotoNotice.OPEN_FAILED -> Res.string.photo_open_error
                     PhotoNotice.SAVE_FAILED -> Res.string.photo_save_error
+                    PhotoNotice.SAVE_FORMAT_UNSUPPORTED -> Res.string.photo_save_format_unsupported
                     PhotoNotice.SAVED -> Res.string.photo_saved
                 }),
                 color = if (notice == PhotoNotice.SAVED) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
