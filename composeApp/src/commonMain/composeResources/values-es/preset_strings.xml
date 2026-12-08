@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_cool_fade">Frío suave</string>
+    <string name="preset_hint">Toca un estilo para ver la vista previa. Puedes seguir ajustando todos los controles de abajo.</string>
+    <string name="preset_mono">Monocromo</string>
+    <string name="preset_original">Original</string>
+    <string name="preset_title">Preajustes</string>
+    <string name="preset_undo">Deshacer preajuste</string>
+    <string name="preset_warm_film">Película cálida</string>
+</resources>

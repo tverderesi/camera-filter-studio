@@ -27,7 +27,8 @@ fun CameraFilterStudio(
     onImportPhotos: (() -> Unit)? = null,
 ) {
     var camera by remember { mutableStateOf(CameraModel.D53) }
-    var p by remember { mutableStateOf(ProfileEngine.defaults(camera)) }
+    var edit by remember { mutableStateOf(PresetEditState(ProfileEngine.defaults(camera))) }
+    val p = edit.parameters
     var advanced by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var showAfter by remember { mutableStateOf(true) }
@@ -36,7 +37,7 @@ fun CameraFilterStudio(
             when (val result = ProfileParser.parse(importedProfile.filename, importedProfile.contents)) {
                 is ParseResult.Success -> {
                     camera = if (result.profile.format == ProfileFormat.AIR) CameraModel.D72 else CameraModel.D53
-                    p = result.profile.parameters
+                    edit = PresetEditState(result.profile.parameters)
                     error = null
                 }
                 is ParseResult.Error -> error = result.message
@@ -52,7 +53,7 @@ fun CameraFilterStudio(
                 var menu by remember { mutableStateOf(false) }
                 Box {
                     OutlinedButton(onClick = { menu = true }) { Text("${camera.displayName} — .${camera.format.extension}") }
-                    DropdownMenu(menu, { menu = false }) { CameraModel.entries.forEach { model -> DropdownMenuItem({ Text("${model.displayName} — .${model.format.extension}") }, { camera = model; p = ProfileEngine.defaults(model); menu = false }) } }
+                    DropdownMenu(menu, { menu = false }) { CameraModel.entries.forEach { model -> DropdownMenuItem({ Text("${model.displayName} — .${model.format.extension}") }, { camera = model; edit = PresetEditState(ProfileEngine.defaults(model)); menu = false }) } }
                 }
                 HorizontalDivider()
                 Text("Preview", style = MaterialTheme.typography.titleMedium)
@@ -65,17 +66,27 @@ fun CameraFilterStudio(
                 }
                 Text("Approximation only: the camera's sensor ISP and exact LUT pipeline are undocumented.", style = MaterialTheme.typography.bodySmall)
                 HorizontalDivider()
+                PresetPicker(
+                    selected = edit.selected(camera),
+                    canUndo = edit.beforePreset != null,
+                    onSelect = { preset ->
+                        edit = edit.select(camera, preset)
+                        showAfter = true
+                    },
+                    onUndo = { edit = edit.undo() },
+                )
+                HorizontalDivider()
                 Text("Filter", style = MaterialTheme.typography.titleMedium)
-                ParamSlider("Brightness", p.brightness.toDouble(), ProfileEngine.ranges(camera).getValue("brightness")) { p = p.copy(brightness = it.roundToInt()) }
-                ParamSlider("Contrast", p.contrast, ProfileEngine.ranges(camera).getValue("contrast")) { p = p.copy(contrast = it) }
-                ParamSlider("Saturation", p.saturation, ProfileEngine.ranges(camera).getValue("saturation")) { p = p.copy(saturation = it) }
-                ParamSlider("Hue", p.hue.toDouble(), ProfileEngine.ranges(camera).getValue("hue")) { p = p.copy(hue = it.roundToInt()) }
+                ParamSlider("Brightness", p.brightness.toDouble(), ProfileEngine.ranges(camera).getValue("brightness")) { edit = edit.adjust(p.copy(brightness = it.roundToInt())) }
+                ParamSlider("Contrast", p.contrast, ProfileEngine.ranges(camera).getValue("contrast")) { edit = edit.adjust(p.copy(contrast = it)) }
+                ParamSlider("Saturation", p.saturation, ProfileEngine.ranges(camera).getValue("saturation")) { edit = edit.adjust(p.copy(saturation = it)) }
+                ParamSlider("Hue", p.hue.toDouble(), ProfileEngine.ranges(camera).getValue("hue")) { edit = edit.adjust(p.copy(hue = it.roundToInt())) }
                 Text("RGB Gamma", style = MaterialTheme.typography.titleMedium)
-                ParamSlider("Red", p.gammaR, ProfileEngine.ranges(camera).getValue("gammaR")) { p = p.copy(gammaR = it) }
-                ParamSlider("Green", p.gammaG, ProfileEngine.ranges(camera).getValue("gammaG")) { p = p.copy(gammaG = it) }
-                ParamSlider("Blue", p.gammaB, ProfileEngine.ranges(camera).getValue("gammaB")) { p = p.copy(gammaB = it) }
+                ParamSlider("Red", p.gammaR, ProfileEngine.ranges(camera).getValue("gammaR")) { edit = edit.adjust(p.copy(gammaR = it)) }
+                ParamSlider("Green", p.gammaG, ProfileEngine.ranges(camera).getValue("gammaG")) { edit = edit.adjust(p.copy(gammaG = it)) }
+                ParamSlider("Blue", p.gammaB, ProfileEngine.ranges(camera).getValue("gammaB")) { edit = edit.adjust(p.copy(gammaB = it)) }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton({ p = ProfileEngine.defaults(camera) }) { Text("Reset") }
+                    OutlinedButton({ edit = PresetEditState(ProfileEngine.defaults(camera)) }) { Text("Reset") }
                     onImport?.let { OutlinedButton(it) { Text("Import profile") } }
                     Button({ onExport(generated) }) { Text("Export ${generated.filename}") }
                 }

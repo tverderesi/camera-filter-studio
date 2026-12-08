@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_cool_fade">Cool Fade</string>
+    <string name="preset_hint">Tap a look to preview it. You can still adjust every setting below.</string>
+    <string name="preset_mono">Mono</string>
+    <string name="preset_original">Original</string>
+    <string name="preset_title">Presets</string>
+    <string name="preset_undo">Undo preset</string>
+    <string name="preset_warm_film">Warm Film</string>
+</resources>
