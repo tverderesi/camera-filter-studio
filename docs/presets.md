@@ -49,7 +49,8 @@ shuffle controls are visible. Motion data is neither saved nor sent anywhere.
 ## Smoke test
 
 On Android and desktop, open a disposable colorful photo in Photo Editor. Search
-for Portra, select Warm Film and save a test PNG. The exported image should
+for Portra, select Warm Film and save an edited copy in the original format.
+The exported image should
 match the preview. Switch to Camera Profiles and verify its controls and
 selected look are unchanged. Select Mono on a camera preview and check the
 camera profile export; repeat for both PRO and AIR cameras. Switch back to
